@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.pyc
+*.log
+dist/*.zip
+tests/tmp/
+.venv/
+HANDOFF.md
+.env
+private/

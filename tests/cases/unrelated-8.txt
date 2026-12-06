@@ -1,0 +1,8 @@
+quantum | 量子
+groceries | 食品杂货
+skyscraper | 摩天大楼
+prejudice | 偏见
+budget | 预算
+coastline | 海岸线
+recipe | 食谱
+deadline | 截止日期

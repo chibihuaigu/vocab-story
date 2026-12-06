@@ -1,0 +1,8 @@
+bank | 银行；河岸
+coach | 教练；长途汽车
+available | 可获得的
+coastline | 海岸线
+flexible | 灵活的
+prejudice | 偏见
+smoothly | 顺利地
+off-season | 淡季

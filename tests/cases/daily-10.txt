@@ -1,0 +1,10 @@
+commute
+groceries
+receipt
+laundry
+neighbor
+borrow
+overdue
+cozy
+stain
+leftover
