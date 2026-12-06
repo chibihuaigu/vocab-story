@@ -135,7 +135,7 @@ python3 scripts/export_anki.py \
 ## 当前状态
 
 - v3 提示词、SKILL.md、脚本、模板、测试 fixture 已建立。
-- `python3 tests/run_tests.py` **13/13 通过**。
+- `python3 tests/run_tests.py` **14/14 通过**。
 - v2 baseline（daily-10）：覆盖 10/10，密度 5.91%，故事自然。
 - v2 baseline（mixed-12）：覆盖 12/12，密度 5.75%，形式/多义处理正常。
 - v3 真实生成（daily-10）：覆盖 10/10，密度 5.45%；故事自然，练习可用。
