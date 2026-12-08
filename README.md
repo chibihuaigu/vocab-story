@@ -27,9 +27,15 @@
 - `references/prompt-lite.md` — 手机轻量版，一次一组，不假装跑脚本。
 - `references/learning-design.md` — 为什么这样设计，附研究依据。
 - `references/cefr.md` — 难度和密度速查。
-- `scripts/check_coverage.py` — 确定性检查：漏词、密度、结构、覆盖表；有复现词时额外报告含复现词密度（仅参考）。
+- `references/review.md` — 独立语义/质量复检清单（生成后、构建前）。
+- `scripts/check_coverage.py` — 确定性检查：漏词、密度、结构、覆盖表、检索覆盖（`--require-practice`）；有复现词时额外报告含复现词密度（仅参考）。
+- `scripts/build_html.py` — 把 session card 构建成独立 HTML 阅读页（整词高亮、词卡、逐段/逐句中文、完形、输出自查、复习队列）。
+- `scripts/pipeline.py` — 一条命令跑覆盖 + 构建 + 结构检查（快速路径）。
+- `scripts/benchmark.py` — 可重复的确定性流水线基准。
+- `scripts/fetch_ipa.py` — 可选：构建前抓取美式音标并缓存。
 - `scripts/export_anki.py` — 导出 Anki/CSV。
 - `templates/session-card.md` — 输出模板。
+- `templates/reader.html` — HTML 阅读页模板；由 `build_html.py` 注入数据，不要手改生成页。目标词卡是精讲数据；正文所有英文词默认可点，非目标词查有道词典中文释义（JSONP），结果缓存；目标词卡额外提供“有道词典”按钮。
 - `tests/` — 测试用例、fixture、baseline 协议、真实模型输出。
 - `INSTALL.md` — 安装、更新、卸载，含豆包手机端。
 - `CHANGELOG.md` — 版本记录。
@@ -109,7 +115,28 @@ python3 tests/run_tests.py
 ```bash
 python3 scripts/check_coverage.py \
   --words tests/cases/daily-10.txt \
-  --session tests/fixtures/daily-10-session.md
+  --session tests/fixtures/daily-10-session.md \
+  --require-practice
+```
+
+导出 HTML 阅读页：
+
+```bash
+python3 scripts/pipeline.py \
+  --session tests/fixtures/daily-10-session.md \
+  --words tests/cases/daily-10.txt \
+  --out /tmp/daily.html
+```
+
+可选：先抓音标再构建：
+
+```bash
+python3 scripts/fetch_ipa.py --words tests/cases/daily-10.txt --out /tmp/ipa.json
+python3 scripts/pipeline.py \
+  --session tests/fixtures/daily-10-session.md \
+  --words tests/cases/daily-10.txt \
+  --out /tmp/daily.html \
+  --ipa /tmp/ipa.json
 ```
 
 导出 Anki：
@@ -135,7 +162,7 @@ python3 scripts/export_anki.py \
 ## 当前状态
 
 - v3 提示词、SKILL.md、脚本、模板、测试 fixture 已建立。
-- `python3 tests/run_tests.py` **14/14 通过**。
+- `python3 tests/run_tests.py` **20/20 通过**。
 - v2 baseline（daily-10）：覆盖 10/10，密度 5.91%，故事自然。
 - v2 baseline（mixed-12）：覆盖 12/12，密度 5.75%，形式/多义处理正常。
 - v3 真实生成（daily-10）：覆盖 10/10，密度 5.45%；故事自然，练习可用。

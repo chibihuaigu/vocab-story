@@ -81,13 +81,14 @@ The report went out at 11:55. Daniel read it, nodded, and asked if she could do 
 
 要求：句子要连成一个小场景，不要逐词造句。
 
-### 4. 改错（3 题）
+### 4. 改错（4 题）
 
 下面每句有一个错误，请改正：
 
 1. I need to write a analysis of the loan numbers.
 2. The three analyses was ready before noon.
 3. We must prioritise on the most important task.
+4. She works at the bank, and yesterday she run to catch the bus.
 
 **答案：**
 
@@ -100,6 +101,7 @@ The report went out at 11:55. Daniel read it, nodded, and asked if she could do 
   1. I need to write an analysis of the loan numbers.（analysis 以元音音素开头，用 an）
   2. The three analyses were ready before noon.（analyses 是复数，谓语用 were）
   3. We must prioritise the most important task.（prioritise 是及物动词，后面直接接宾语，不加 on）
+  4. She works at the bank, and yesterday she ran to catch the bus.（yesterday 用过去式 ran）
 
 **复习建议：**
 
@@ -141,6 +143,7 @@ The report went out at 11:55. Daniel read it, nodded, and asked if she could do 
 - 脚本密度：4.18%（12 次 / 287 词）
 - 真实密度：5.23%（12 个新词 + 3 个旧词 = 15 次 / 287 词）
 - 结构：完整
+- 检索覆盖：12 个目标词均进入任务（`bank`、`ran` 由改错第 4 题覆盖）
 - 脚本：已运行
 - 备注：B1；美式英语（`prioritise` 按用户拼写保留英式）；`analysis` 与 `analyses` 分别以单数、复数名词出现；`ran` 为过去式；`decision` 为名词；`follow-up` 保留连字符；`bank` 只取“金融机构”一个义项。
 

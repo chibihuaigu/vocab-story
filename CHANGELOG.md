@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased — 2026-12-07
+
+- Retrieval coverage: every target must appear in at least one cloze/recall/output/correction task; phrase targets cannot hide only inside a longer target phrase.
+- `check_coverage.py --require-practice`: new gate and reports; test fixtures updated to pass it.
+- Output tasks: checkable rubric (5 words, 3–5 connected sentences, collocations/tense/spelling) and an optional “copy for AI feedback” prompt.
+- Spaced review: review log with real Day 3/7/14 dates in the session card; HTML example adds a localStorage review queue (batches of 5, recall + output).
+- HTML export: `scripts/build_html.py` turns a session card into a standalone reading page; `templates/reader.html` carries the design. Includes full-word target highlights, target word cards, IPA, 关/逐段/逐句 Chinese, cloze checking, output self-check, review queue, word list, print and font controls.
+- `scripts/fetch_ipa.py`: optional build-time US IPA fetch with cache; `--glossary` supports background-word cards.
+- `build_html.py --verify`: one compact structural check for groups, targets, word list, cloze, output, review queue, placeholders, and IPA; project workflow now builds once and verifies once.
+- `scripts/pipeline.py`: one deterministic coverage + build + verify command; `scripts/benchmark.py` for repeatable measurements. Existing content or CSS changes need zero model calls.
+- `references/review.md`: independent semantic review gate (fresh context) before build; `--verify` remains structural only. Target cards stay curated; every body word is clickable by default. Non-target words query Youdao's JSONP suggest endpoint for Chinese definitions (cached locally), with a clear failure state and a 有道详情 link; target cards add a 有道词典 button. No bulk background prewriting; pill translation switch added.
+- HTML example: dead “联网查更多” button replaced by “复制词卡”; output tasks get live word/sentence counts.
+- HTML example: target words use a full-word highlight instead of a misaligned bottom stripe; each group gets a 关/逐段/逐句 bilingual switch (paragraph-aligned or sentence-aligned Chinese, hidden by default); touch hint added for clickable background words.
+- Tests: 20/20.
+- Deterministic pipeline benchmark (health 35): median **18 ms** for coverage + build + verify; one-shot content write measured **113.75 s** (81.3 s TTFT, 32.2 s streaming).
+
 ## v1.0.0 — 2026-12-06
 
 - Initial public release of `vocab-story` / 词文串学.

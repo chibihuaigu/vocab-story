@@ -8,6 +8,9 @@ Checks:
 - a session has the required sections
 - every target word has a coverage-table row
 - form changes are logged in the form-adjustment table
+- every target word appears in a retrieval task (cloze/recall/output/correction),
+  not only in the story or coverage table; phrases only appearing inside a longer
+  target phrase are reported (gate with --require-practice)
 
 Standard library only. Python 3.9+.
 """
@@ -222,51 +225,101 @@ def extract_body(session_text: str) -> str:
     marker = "**正文：**"
     if marker not in session_text:
         return session_text
-    start = session_text.index(marker) + len(marker)
-    rest = session_text[start:]
-    ends = []
-    for end_marker in [
-        "\n---",
-        "**中文翻译：**",
-        "**微型语境：**",
-        "**覆盖表：**",
-        "**学习任务：**",
-    ]:
-        pos = rest.find(end_marker)
-        if pos != -1:
-            ends.append(pos)
-    end = min(ends) if ends else len(rest)
-    return rest[:end].strip()
+    chunks = []
+    for rest in session_text.split(marker)[1:]:
+        ends = []
+        for end_marker in [
+            "\n---",
+            "**中文翻译：**",
+            "**微型语境：**",
+            "**覆盖表：**",
+            "**学习任务：**",
+        ]:
+            pos = rest.find(end_marker)
+            if pos != -1:
+                ends.append(pos)
+        chunks.append(rest[: min(ends)].strip() if ends else rest.strip())
+    return "\n\n".join(chunks)
 
 
 def extract_micro_context(session_text: str) -> str:
     marker = "**微型语境：**"
     if marker not in session_text:
         return ""
-    rest = session_text.split(marker, 1)[1]
-    ends = []
-    for end_marker in ["\n---", "\n**", "\n## "]:
-        pos = rest.find(end_marker)
-        if pos != -1:
-            ends.append(pos)
-    end = min(ends) if ends else len(rest)
-    return rest[:end].strip()
+    chunks = []
+    for rest in session_text.split(marker)[1:]:
+        ends = []
+        for end_marker in ["\n---", "\n**", "\n## "]:
+            pos = rest.find(end_marker)
+            if pos != -1:
+                ends.append(pos)
+        chunks.append(rest[: min(ends)].strip() if ends else rest.strip())
+    return "\n\n".join(chunks)
+
+
+def extract_practice_text(session_text: str) -> str:
+    marker = "**学习任务：**"
+    if marker not in session_text:
+        return ""
+    chunks = []
+    for rest in session_text.split(marker)[1:]:
+        ends = []
+        for end_marker in ["**复习建议：**", "## 单词总表", "## 形式调整说明", "## 质量自检"]:
+            pos = rest.find(end_marker)
+            if pos != -1:
+                ends.append(pos)
+        chunks.append(rest[: min(ends)].strip() if ends else rest.strip())
+    return "\n\n".join(chunks)
+
+
+def practice_gaps(words: list[str], practice_text: str) -> tuple[list[str], list[str]]:
+    """Return (missing from practice, only present inside a longer target phrase)."""
+    if not practice_text:
+        return list(words), []
+    all_matches = {word: find_matches(practice_text, word) for word in words}
+    missing = [word for word in words if not all_matches[word]]
+    phrase_only: list[str] = []
+    for word in words:
+        matches = all_matches[word]
+        if not matches:
+            continue
+        inside = 0
+        for start, end, _ in matches:
+            contained = False
+            for other in words:
+                if other == word:
+                    continue
+                for other_start, other_end, _ in all_matches[other]:
+                    if (
+                        (other_end - other_start) > (end - start)
+                        and other_start <= start
+                        and end <= other_end
+                    ):
+                        contained = True
+                        break
+                if contained:
+                    break
+            if contained:
+                inside += 1
+        if inside == len(matches):
+            phrase_only.append(word)
+    return missing, phrase_only
 
 
 def extract_table_rows(session_text: str, heading: str) -> list[list[str]]:
     if heading not in session_text:
         return []
-    section = session_text.split(heading, 1)[1]
-    section = re.split(r"\n\*\*|\n## ", section, maxsplit=1)[0]
     rows: list[list[str]] = []
-    for line in section.splitlines():
-        line = line.strip()
-        if not line.startswith("|"):
-            continue
-        cells = [c.strip() for c in line.strip("|").split("|")]
-        if not cells or all(re.fullmatch(r":?-+:?", c) for c in cells):
-            continue
-        rows.append(cells)
+    for section in session_text.split(heading)[1:]:
+        section = re.split(r"\n\*\*|\n## ", section, maxsplit=1)[0]
+        for line in section.splitlines():
+            line = line.strip()
+            if not line.startswith("|"):
+                continue
+            cells = [c.strip() for c in line.strip("|").split("|")]
+            if not cells or all(re.fullmatch(r":?-+:?", c) for c in cells):
+                continue
+            rows.append(cells)
     return rows
 
 
@@ -296,6 +349,7 @@ def analyze(
     min_density: float = 0.03,
     max_density: float = 0.06,
     recycled: list[str] | None = None,
+    require_practice: bool = False,
 ) -> dict[str, Any]:
     tokens = WORD_RE.findall(body)
     total_words = len(tokens)
@@ -346,7 +400,11 @@ def analyze(
     structure_missing: list[str] = []
     table_missing: list[str] = []
     form_unlogged: list[str] = []
+    practice_missing: list[str] = []
+    practice_phrase_only: list[str] = []
     if session_text is not None:
+        practice_text = extract_practice_text(session_text)
+        practice_missing, practice_phrase_only = practice_gaps(words, practice_text)
         structure_missing = [s for s in REQUIRED_SECTIONS if s not in session_text]
         rows = extract_table_rows(session_text, "**覆盖表：**")
         table_words = {normalize(row[0]) for row in rows if row and row[0]}
@@ -358,12 +416,14 @@ def analyze(
             form_unlogged = [w for w in form_changed if normalize(w) not in logged]
 
     density_ok = min_density <= density <= max_density if total_words else False
+    practice_ok = not practice_missing and not practice_phrase_only
     passed = (
         not missing
         and density_ok
         and not structure_missing
         and not table_missing
         and not form_unlogged
+        and (practice_ok if require_practice else True)
     )
 
     return {
@@ -382,6 +442,8 @@ def analyze(
         "form_unlogged": form_unlogged,
         "structure_missing": structure_missing,
         "table_missing": table_missing,
+        "practice_missing": practice_missing,
+        "practice_phrase_only": practice_phrase_only,
         "words": results,
     }
 
@@ -419,6 +481,12 @@ def print_human(report: dict[str, Any]) -> None:
         print("Missing sections: " + ", ".join(report["structure_missing"]))
     if report["table_missing"]:
         print("Missing coverage rows: " + ", ".join(report["table_missing"]))
+    if report["practice_missing"]:
+        print("Practice missing: " + ", ".join(report["practice_missing"]))
+    if report["practice_phrase_only"]:
+        print("Practice phrase-only: " + ", ".join(report["practice_phrase_only"]))
+    if report["practice_missing"] or report["practice_phrase_only"]:
+        print("Practice gaps (use --require-practice to gate)")
     if report["pass"]:
         print("OK")
 
@@ -498,6 +566,42 @@ Maya paid the **bill**, fixed the **stain**, and kept the **receipt**.
     assert report["density_with_recycled"] > 0.2 > report["density"], report
     checks += 5
 
+    practice_session = """
+## 第 1 组：Test
+**正文：**
+She wandered through the **laid-back ancient town** and felt **laid-back**.
+---
+**中文翻译：**
+她漫步在悠闲的古镇里，感到很放松。
+**覆盖表：**
+| 单词 | 使用形式 | 所在句/段 | 语境义 | 形式调整 |
+|---|---|---|---|---|
+| laid-back ancient town | laid-back ancient town | 第 1 段 | 悠闲的古镇 | 无 |
+| laid-back | laid-back | 第 1 段 | 悠闲的 | 无 |
+**学习任务：**
+1. 完形：She loved the ____ ancient town.
+2. 回忆：用 laid-back ancient town 写一句。
+"""
+    missing, phrase_only = practice_gaps(
+        ["laid-back ancient town", "laid-back"], extract_practice_text(practice_session)
+    )
+    assert missing == [], missing
+    assert phrase_only == ["laid-back"], phrase_only
+    report = analyze(
+        ["laid-back ancient town", "laid-back"],
+        extract_body(practice_session),
+        session_text=practice_session,
+        min_density=0.01,
+        max_density=1.0,
+        require_practice=True,
+    )
+    assert not report["pass"], report
+    assert report["practice_phrase_only"] == ["laid-back"], report
+    checks += 3
+
+    assert practice_gaps(["bill"], "") == (["bill"], [])
+    checks += 1
+
     print(f"self-test: {checks} checks passed")
     return 0
 
@@ -509,6 +613,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--session", help="full session card; extracts the body and checks structure")
     parser.add_argument("--min-density", type=float, default=0.03)
     parser.add_argument("--max-density", type=float, default=0.06)
+    parser.add_argument(
+        "--require-practice",
+        action="store_true",
+        help="fail when a target is missing from the 学习任务 retrieval tasks",
+    )
     parser.add_argument("--json", action="store_true", help="print JSON")
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args(argv)
@@ -542,6 +651,7 @@ def main(argv: list[str] | None = None) -> int:
         min_density=args.min_density,
         max_density=args.max_density,
         recycled=recycled,
+        require_practice=args.require_practice,
     )
 
     if args.json:

@@ -8,6 +8,7 @@ Run:
 from __future__ import annotations
 
 import importlib.util
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -15,8 +16,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import build_html as bh  # noqa: E402
 import check_coverage as cc  # noqa: E402
 import export_anki as ea  # noqa: E402
+import pipeline  # noqa: E402
 
 
 def load_module(path: Path):
@@ -214,6 +217,7 @@ We walked along the **coastline** and sat on the **bank** of the river. Later, I
 def test_new_rules_present() -> None:
     skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
     prompt = (ROOT / "references/prompt.md").read_text(encoding="utf-8")
+    lite = (ROOT / "references/prompt-lite.md").read_text(encoding="utf-8")
     template = (ROOT / "templates/session-card.md").read_text(encoding="utf-8")
     for text in (skill, prompt, template):
         assert "输入检查" in text
@@ -221,6 +225,13 @@ def test_new_rules_present() -> None:
     assert "Non-target words" in skill
     assert "默认一篇只教一个义项" in prompt
     assert "产出目标" in template
+    assert "复习记录" in prompt
+    assert "复习记录" in template
+    assert "Day 3 = today + 2 days" in skill
+    assert "写完自查" in template
+    assert "复制给 AI 批改" in prompt
+    assert "检索任务" in lite
+    assert "写完自查" in lite
 
 
 def test_phrase_matching() -> None:
@@ -255,8 +266,195 @@ def test_real_sessions_pass() -> None:
     for words_path, session_path in pairs:
         words = cc.parse_words(ROOT / words_path)
         session = (ROOT / session_path).read_text(encoding="utf-8")
-        report = cc.analyze(words, cc.extract_body(session), session)
+        report = cc.analyze(words, cc.extract_body(session), session, require_practice=True)
         assert report["pass"], f"{session_path}: {report}"
+
+
+def test_practice_coverage_gate() -> None:
+    words = ["laid-back ancient town", "laid-back"]
+    session = """
+## 第 1 组：Test
+**正文：**
+She wandered through the **laid-back ancient town** and felt **laid-back**.
+---
+**中文翻译：**
+她漫步在悠闲的古镇里，感到很放松。
+**覆盖表：**
+| 单词 | 使用形式 | 所在句/段 | 语境义 | 形式调整 |
+|---|---|---|---|---|
+| laid-back ancient town | laid-back ancient town | 第 1 段 | 悠闲的古镇 | 无 |
+| laid-back | laid-back | 第 1 段 | 悠闲的 | 无 |
+**学习任务：**
+1. 完形：She loved the ____ ancient town.
+2. 回忆：用 laid-back ancient town 写一句。
+"""
+    report = cc.analyze(
+        words,
+        cc.extract_body(session),
+        session_text=session,
+        min_density=0.01,
+        max_density=1.0,
+        require_practice=True,
+    )
+    assert not report["pass"], report
+    assert report["practice_missing"] == [], report
+    assert report["practice_phrase_only"] == ["laid-back"], report
+
+    covered = session.replace(
+        "2. 回忆：用 laid-back ancient town 写一句。",
+        "2. 回忆：用 laid-back ancient town 写一句。\n3. 改写：The weekend felt laid-back.",
+    )
+    report = cc.analyze(
+        words,
+        cc.extract_body(covered),
+        session_text=covered,
+        min_density=0.01,
+        max_density=1.0,
+        require_practice=True,
+    )
+    assert report["pass"], report
+
+
+def test_multi_group_session_checks_all_bodies() -> None:
+    session = """
+## 学习计划
+
+## 第 1 组：Coast
+**正文：**
+The **coastline** was long and quiet.
+---
+**中文翻译：**
+海岸线很长，很安静。
+**覆盖表：**
+| 单词 | 使用形式 | 所在句/段 | 语境义 | 形式调整 |
+|---|---|---|---|---|
+| coastline | coastline | 第 1 段 | 海岸线 | 无 |
+**学习任务：**
+1. 完形：The ____ was long and quiet.
+**答案：**
+- 完形：coastline
+**复习建议：**
+- Day 3：回忆
+
+## 第 2 组：Town
+**正文：**
+The **town** was small.
+---
+**中文翻译：**
+镇子很小。
+**覆盖表：**
+| 单词 | 使用形式 | 所在句/段 | 语境义 | 形式调整 |
+|---|---|---|---|---|
+| town | town | 第 1 段 | 镇子 | 无 |
+**学习任务：**
+1. 完形：The ____ was small.
+**答案：**
+- 完形：town
+
+## 单词总表
+| 单词 | 词性 | 语境义 |
+|---|---|---|
+| coastline | n. | 海岸线 |
+"""
+    body = cc.extract_body(session)
+    assert "coastline" in body and "town" in body, body
+    report = cc.analyze(
+        ["coastline", "town"],
+        body,
+        session_text=session,
+        min_density=0.01,
+        max_density=1.0,
+        require_practice=True,
+    )
+    assert report["pass"], report
+    assert report["practice_missing"] == [], report
+
+
+def test_build_html() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "session.html"
+        result = bh.build(
+            ROOT / "tests/fixtures/daily-10-session.md",
+            out,
+            None,
+            None,
+            "Test Daily",
+            "B1",
+        )
+        assert result["targets"] == 10, result
+        assert result["groups"] == 1, result
+        assert result["ok"] is True, result
+        assert result["checks"]["cloze_inputs"] == 5, result
+        assert result["checks"]["wordlist_rows"] == 10, result
+        assert result["checks"]["review_queue"] is True, result
+        text = out.read_text(encoding="utf-8")
+        assert 'id="group-1"' in text
+        assert 'id="story-1"' in text
+        assert 'data-w="commute"' in text
+        assert 'data-answer="commute"' in text
+        assert 'class="segmented mode-switch"' in text
+        assert 'id="review-queue"' in text
+        assert "复习这 10 个词" in text
+        assert 'id="output-1"' in text
+        assert 'data-output-stats' in text
+        assert '"commute": {"pos"' in text
+        assert "<title>Test Daily · 词文串学</title>" in text
+        assert "点任意英文词查有道词典" in text
+        assert "vocab-story-dict-v2" in text
+        assert "dict.youdao.com/suggest" in text
+        assert "dictionaryapi.dev" not in text
+
+
+def test_build_html_background_glossary() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        glossary = Path(tmp) / "glossary.json"
+        glossary.write_text('{"market": ["n.", "市场"]}', encoding="utf-8")
+        out = Path(tmp) / "with-glossary.html"
+        result = bh.build(
+            ROOT / "tests/fixtures/daily-10-session.md",
+            out,
+            None,
+            str(glossary),
+            "Test Daily",
+            "B1",
+        )
+        assert result["ok"] is True, result
+        assert result["background"] == 1, result
+        text = out.read_text(encoding="utf-8")
+        assert "部分背景词也有内置简版卡" in text
+        assert "点任意英文词查有道词典" in text
+        assert '"market"' in text
+
+
+def test_pipeline() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "pipeline.html"
+        result = pipeline.run(
+            ROOT / "tests/fixtures/daily-10-session.md",
+            out,
+            ROOT / "tests/cases/daily-10.txt",
+            None,
+            None,
+            "Test Daily",
+            "B1",
+        )
+        assert result["ok"] is True, result
+        assert result["coverage"]["coverage"] == "10/10", result
+        assert result["build"]["checks"]["cloze_inputs"] == 5, result
+        assert result["timing_ms"]["total"] >= 0, result
+
+
+def test_build_html_verify_catches_missing_output() -> None:
+    source = (ROOT / "tests/fixtures/daily-10-session.md").read_text(encoding="utf-8")
+    broken = re.sub(r"### 3\. 输出.*?(?=\*\*答案：\*\*)", "", source, flags=re.S)
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "broken.html"
+        # Build the broken source through the same parser.
+        broken_path = Path(tmp) / "broken.md"
+        broken_path.write_text(broken, encoding="utf-8")
+        result = bh.build(broken_path, out, None, None, "Broken", "B1")
+        assert result["ok"] is False, result
+        assert any("output" in error for error in result["checks"]["errors"]), result
 
 
 def test_referenced_files_exist() -> None:
@@ -266,8 +464,13 @@ def test_referenced_files_exist() -> None:
         "references/learning-design.md",
         "references/cefr.md",
         "templates/session-card.md",
+        "templates/reader.html",
+        "scripts/build_html.py",
+        "scripts/benchmark.py",
         "scripts/check_coverage.py",
         "scripts/export_anki.py",
+        "scripts/fetch_ipa.py",
+        "scripts/pipeline.py",
     ]
     for rel in paths:
         assert (ROOT / rel).exists(), rel
@@ -285,6 +488,12 @@ def main() -> int:
         test_polysemy_two_rows,
         test_new_rules_present,
         test_phrase_matching,
+        test_practice_coverage_gate,
+        test_multi_group_session_checks_all_bodies,
+        test_build_html,
+        test_build_html_background_glossary,
+        test_pipeline,
+        test_build_html_verify_catches_missing_output,
         test_export_anki,
         test_skill_frontmatter,
         test_real_sessions_pass,

@@ -23,7 +23,7 @@
 ## 三、发布前检查
 
 ```bash
-python3 tests/run_tests.py          # 14/14
+python3 tests/run_tests.py          # 20/20
 python3 scripts/check_public.py     # 无绝对路径 / 密钥 / 私人邮箱
 git status --short                  # 只应有预期文件
 git ls-files | grep -E "HANDOFF|dist/.*\\.zip|__pycache__|\\.env" || true

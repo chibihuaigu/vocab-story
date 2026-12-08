@@ -1,6 +1,6 @@
 ---
 name: vocab-story
-description: Use when the user provides an English word list and wants a memorable short story, Chinese translation, coverage table, retrieval exercises, or spaced review; triggers include 词文串学, 单词短文, 单词故事, 编故事, vocabulary story, word list story, 背单词短文, 英文单词记忆.
+description: Use when the user gives a word list and wants a short story, Chinese translation, coverage table, retrieval exercises, spaced review, or an HTML reading page; triggers: 词文串学, 单词短文, 单词故事, 编故事, vocabulary story, word list story, 背单词短文, 英文单词记忆.
 metadata:
   display_name: 词文串学
   display_description: 把英文单词表变成故事、覆盖核对、提取练习和间隔复习。
@@ -125,7 +125,7 @@ Build a coverage table with these columns:
 - In `full` mode, run:
 
 ```bash
-python3 scripts/check_coverage.py --words WORDS.txt --session SESSION.md
+python3 scripts/check_coverage.py --words WORDS.txt --session SESSION.md --require-practice
 ```
 
 - If Step 0 corrected a spelling, run the check against the corrected word list (or a mapping); record original → corrected in `## 输入检查`. Running the original misspelled list will report corrected words as missing.
@@ -133,6 +133,8 @@ python3 scripts/check_coverage.py --words WORDS.txt --session SESSION.md
 - If the check fails, revise and re-run. Do not deliver with missing words.
 - The check result must come from the actual command output. If you cannot run it, write `脚本未运行`; never invent a pass.
 - The script checks target coverage, density, structure, table rows, and form logging. It does **not** check non-target difficulty, style, or input errors; audit those manually.
+- `--require-practice` also fails when a target never appears in 学习任务, or when a phrase target only appears inside a longer target phrase.
+- For multi-group sessions the script concatenates all group bodies and all practice sections; coverage/practice are session-level, and density is computed across the whole set. Eyeball each group's density separately before delivery.
 - In `lite` mode, verify the table manually and state that the script was not run.
 
 ### Step 4 — Retrieval practice
@@ -144,7 +146,11 @@ For each group:
 - 1 output task: use 5 target words to write 3–5 sentences about the learner's own life or work.
 - Optional: 3 incorrect sentences to correct.
 
-The output task is the success criterion, not an optional extra: the learner should be able to use 5 target words in 3–5 sentences.
+**Retrieval coverage is mandatory:** every target word must appear in at least one retrieval task (cloze, recall, output, or correction). Appearing in the story and coverage table is not enough. With 8–10 words and 5 cloze items, the remaining words must be covered by recall, output, or correction.
+
+A phrase target must not hide only inside a longer phrase. If the list has both `laid-back` and `laid-back ancient town`, `laid-back` needs its own retrieval point.
+
+The output task is the success criterion, not an optional extra: the learner should be able to use 5 target words in 3–5 sentences. Give a checkable rubric: all 5 target words with the right sense; 3–5 connected sentences; collocations, tense, and spelling clean. When the environment supports it, offer a “copy for AI feedback” prompt.
 
 Put all answers at the end of the group, not immediately after each question.
 
@@ -154,6 +160,7 @@ Put all answers at the end of the group, not immediately after each question.
 - Day 3: recall.
 - Day 7: output + error correction.
 - Day 14: mixed review; recycle words into a new episode.
+- Write a checkable review log with real dates: Day 3 = today + 2 days, Day 7 = today + 6 days, Day 14 = today + 13 days.
 - Optional: export an Anki CSV with `python3 scripts/export_anki.py`.
 
 Success is not “story delivered”. It is Day 3 recall and Day 7 production.
@@ -174,6 +181,8 @@ Before delivering, verify:
 - [ ] Translation is accurate and paragraph-aligned.
 - [ ] Exercises are answerable and answers are unambiguous.
 - [ ] The output task is answerable: the learner can use 5 words in 3–5 sentences.
+- [ ] The output task has a checkable rubric (target senses, sentence count/flow, collocation, tense, spelling).
+- [ ] Every target appears in a retrieval task, not only in the story or coverage table; no phrase target hides only inside a longer phrase.
 
 If any check fails, fix it before showing the final output.
 
@@ -195,6 +204,7 @@ Minimum sections:
    - `**学习任务：**`
    - `**答案：**`
    - `**复习建议：**`
+   - `**复习记录：**` — Day 3/7/14 with real dates and checkboxes
 4. `## 单词总表` — word, part of speech, sense in context, collocation, example.
 5. `## 形式调整说明` — only if any form changed.
 6. `## 质量自检` — coverage, density (new words and recycled), non-target level, input check, structure, script status, productive goal.
@@ -212,6 +222,7 @@ Use when the environment has code execution and file access.
 - Write output files when the user wants them.
 - Batch multiple groups.
 - Export Anki/CSV.
+- Export a standalone HTML reading page with `scripts/build_html.py` (see below).
 
 ### Lite mode
 
@@ -223,11 +234,50 @@ Use when the environment is a chat app with no code execution.
 - Say explicitly: “脚本未运行；覆盖表为人工核对.”
 - Do not pretend the full pipeline ran.
 
+## HTML reading page
+
+The HTML page is an **export**, not a second source. Generate and verify the Markdown session first, then build:
+
+```bash
+# optional: fetch US IPA once; the result is cached
+python3 scripts/fetch_ipa.py --words WORDS.txt --out ipa.json
+
+# preferred fast path: coverage + build + verify in one command
+python3 scripts/pipeline.py \
+  --session SESSION.md \
+  --words WORDS.txt \
+  --out SESSION.html \
+  --ipa ipa.json
+```
+
+The pipeline prints a compact JSON summary and exits non-zero if coverage, target cards, word list, cloze inputs, output tasks, review queue, placeholders, or the IPA map are inconsistent. Build once after the Markdown is final; do not rebuild after every CSS tweak, and do not paste the generated HTML or screenshots back into context.
+
+**Fast path:** one model call writes the complete session Markdown; one **independent review** (`references/review.md`, fresh context) verifies meaning/naturalness/translation; one `pipeline.py` call checks and builds; one browser pass verifies visuals. If the review fails, make one targeted repair and re-review. `--verify` checks structure, not semantics.
+
+For existing content or CSS/template changes, make **zero** model calls and rerun `pipeline.py`.
+
+What the page includes:
+
+- one section per group, target words with full-word highlights and word cards; IPA when `--ipa` is supplied;
+- `中文对照：关 / 逐段 / 逐句` for each group, hidden by default; sentence mode is disabled automatically when the Chinese translation is not sentence-aligned;
+- interactive cloze checking, recall answers, output textarea with a live target-word count, a “copy for AI feedback” prompt, and a self-check rubric;
+- a session-wide Day 3/7/14 review queue, word list, print and font-size controls;
+- collapsible input-check and learning-plan panels when those sections exist.
+
+Rules:
+
+- The Markdown session stays the source of truth. Do not hand-edit generated HTML; fix the Markdown and rebuild.
+- Every English word in the body is clickable by default. Non-target words query Youdao's JSONP suggest endpoint for Chinese definitions (cached); failures show a clear message plus a 有道详情 link, never a fabricated definition. Target cards stay curated and add a 有道词典 button. Pass `--glossary background.json` (word → `[pos, sense]`) only when you want curated Chinese background cards.
+- If a group's Chinese translation has a different sentence count from the English, the `逐句` button is disabled. Fix the translation alignment or use `逐段`.
+- Open the HTML in a browser and check: console has no errors, target count matches, IPA cells are present, cloze inputs check, and both translation modes work.
+- Never claim the HTML was checked if it was not opened.
+
 ## Common failure modes
 
 - **Missing words.** The model writes a good story but drops 2–3 words. The coverage table and script catch this.
 - **Word salad.** Too many target words per sentence. Reduce density or split the episode.
 - **Target words only in the title/table.** The story body must contain them.
+- **Practice gap.** A word appears in the story but never in a retrieval task, so the learner never has to produce it. Cover every word across cloze, recall, output, and correction.
 - **Over-inflection.** `decide → decision` is not a form change; it is a different word.
 - **Dictionary dump.** Do not list every sense. List the sense used in the story and one collocation.
 - **Translation too early.** Put it after a divider; encourage reading English first.
@@ -236,16 +286,24 @@ Use when the environment is a chat app with no code execution.
 - **Silent correction.** If the list has a spelling or gloss error, flag it; do not quietly rewrite the user's word.
 - **Sense dumping.** Two senses in one paragraph confuse; separate them or split the episode.
 - **Forced world.** Unrelated words do not need one story; use micro-contexts or separate worlds.
+- **Hand-edited HTML.** The generated page is disposable; edit the Markdown and rebuild.
+- **Misaligned sentence translation.** If the Chinese sentence count differs from the English, `逐句` is disabled; fix the translation or use `逐段`.
 
 ## References
 
 - `references/prompt.md` — full portable prompt for chat and skill use.
+- `references/review.md` — independent semantic/quality review rubric.
 - `references/prompt-lite.md` — compressed prompt for mobile chat.
 - `references/learning-design.md` — why the loop is designed this way.
 - `references/cefr.md` — level and density guidance.
 - `templates/session-card.md` — output template.
+- `templates/reader.html` — standalone reading-page shell (CSS/JS, data injected by the builder).
 - `tests/fixtures/daily-10-session.md` — a complete example session.
 - `scripts/check_coverage.py` — deterministic coverage/density/structure check.
+- `scripts/build_html.py` — build a standalone HTML reading page from a session card.
+- `scripts/pipeline.py` — one deterministic coverage + build + verify command (fast path).
+- `scripts/benchmark.py` — repeatable benchmark for the deterministic pipeline.
+- `scripts/fetch_ipa.py` — optional build-time US IPA fetch.
 - `scripts/export_anki.py` — export a session to Anki CSV.
 - `tests/` — test cases, fixtures, baseline protocol, and real-model outputs.
 

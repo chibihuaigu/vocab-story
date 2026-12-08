@@ -63,13 +63,14 @@ Back in her room, she read it again. At ten she had to **make a decision**. She 
 4. Nadia heard the ______ in his voice: to him, everyone from the city was the same.
 5. At ten she had to ______.
 
-### 2. 回忆（3 题）
+### 2. 回忆（4 题）
 
 根据语境写出英文单词或短语：
 
 1. 对某一群人不公平的成见（名词）：______
 2. 陆地与海相接的那条线（名词）：______
 3. 拿定主意、做出抉择（固定搭配，三个词）：______
+4. 安静、放松、不着急的古镇（短语）：______
 
 ### 3. 输出（1 题）
 
@@ -90,7 +91,7 @@ Back in her room, she read it again. At ten she had to **make a decision**. She 
 **答案：**
 
 - 完形：1. received 2. available 3. environment 4. prejudice 5. make a decision
-- 回忆：1. prejudice 2. coastline 3. make a decision
+- 回忆：1. prejudice 2. coastline 3. make a decision 4. laid-back ancient town
 - 输出：Model answer（不是唯一答案）：
   My first job was at a bank in a small town. Last month we had to make a decision about our team meeting. Only one room was available, so we met online instead. One colleague had a prejudice against video calls, but the change was good for the environment and saved us an hour of travel.
   - Checklist：词义是否贴合语境；搭配是否自然（make a decision about、a prejudice against、be available）；时态是否一致；拼写是否正确。
@@ -141,6 +142,7 @@ Back in her room, she read it again. At ten she had to **make a decision**. She 
 - 非目标词：均在 B2 以内；`guesthouse`、`developer` 为具体场景名词，可从上下文猜出
 - 输入检查：3 处（2 处拼写、1 处释义错误）+ `bank` 多义、2 个短语整体处理，均见上表
 - 产出目标：可以——输出题给出 5 个目标词，要求 3–5 句
+- 检索覆盖：8 个目标词均进入任务（`laid-back ancient town` 由回忆第 4 题覆盖）
 - 结构：完整
 - 脚本：未运行（由 orchestrator 执行）
 - 备注：词表原拼写 `recieve` / `enviroment` 未出现在正文与覆盖表；`check_coverage.py` 按词表原词形匹配，若直接用原词表核对，这两项会因拼写不一致而无法匹配，需用修正后的词表或映射核对。`bank` 两个义项各自首次出现都加粗（第 1 段“银行”、第 3 段“河岸”）。
