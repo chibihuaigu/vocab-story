@@ -219,12 +219,19 @@ def test_new_rules_present() -> None:
     prompt = (ROOT / "references/prompt.md").read_text(encoding="utf-8")
     lite = (ROOT / "references/prompt-lite.md").read_text(encoding="utf-8")
     template = (ROOT / "templates/session-card.md").read_text(encoding="utf-8")
-    for text in (skill, prompt, template):
+    review = (ROOT / "references/review.md").read_text(encoding="utf-8")
+    for text in (skill, prompt, template, review):
         assert "输入检查" in text
     assert "10 is the default, not a quota" in skill
     assert "Non-target words" in skill
+    assert "Commonness and currency" in skill
     assert "默认一篇只教一个义项" in prompt
+    assert "A 常用" in prompt
+    assert "C 不建议" in prompt
+    assert "D 待确认" in prompt
     assert "产出目标" in template
+    assert "判定" in template
+    assert "常用度" in lite
     assert "复习记录" in prompt
     assert "复习记录" in template
     assert "Day 3 = today + 2 days" in skill
@@ -232,6 +239,7 @@ def test_new_rules_present() -> None:
     assert "复制给 AI 批改" in prompt
     assert "检索任务" in lite
     assert "写完自查" in lite
+    assert "Word-list commonness" in review
 
 
 def test_phrase_matching() -> None:
@@ -405,6 +413,44 @@ def test_build_html() -> None:
         assert "dictionaryapi.dev" not in text
 
 
+def test_build_html_commonness_table() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        source = (ROOT / "tests/fixtures/daily-10-session.md").read_text(encoding="utf-8")
+        section = """## 输入检查
+
+| 原词 | 判定 | 问题/依据 | 建议 | 是否采用 |
+|---|---|---|---|---|
+| recieve | C | 拼写错误 | receive | 是 |
+| commute | B | 通勤场景常用，通用度中等 | 保留 | 是 |
+
+"""
+        session_path = Path(tmp) / "session.md"
+        session_path.write_text(source.replace("## 第 1 组", section + "## 第 1 组", 1), encoding="utf-8")
+        out = Path(tmp) / "commonness.html"
+        result = bh.build(session_path, out, None, None, "Test Daily", "B1")
+        assert result["ok"] is True, result
+        text = out.read_text(encoding="utf-8")
+        assert "判定" in text
+        assert "拼写错误" in text
+        assert "通勤场景常用" in text
+
+        legacy_section = """## 输入检查
+
+| 原词 | 问题 | 建议 | 是否采用 |
+|---|---|---|---|
+| recieve | 拼写错误 | receive | 是 |
+
+"""
+        legacy_path = Path(tmp) / "legacy.md"
+        legacy_path.write_text(source.replace("## 第 1 组", legacy_section + "## 第 1 组", 1), encoding="utf-8")
+        legacy_out = Path(tmp) / "legacy.html"
+        legacy_result = bh.build(legacy_path, legacy_out, None, None, "Test Daily", "B1")
+        assert legacy_result["ok"] is True, legacy_result
+        legacy_text = legacy_out.read_text(encoding="utf-8")
+        assert "判定" not in legacy_text
+        assert "拼写错误" in legacy_text
+
+
 def test_build_html_background_glossary() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         glossary = Path(tmp) / "glossary.json"
@@ -491,6 +537,7 @@ def main() -> int:
         test_practice_coverage_gate,
         test_multi_group_session_checks_all_bodies,
         test_build_html,
+        test_build_html_commonness_table,
         test_build_html_background_glossary,
         test_pipeline,
         test_build_html_verify_catches_missing_output,

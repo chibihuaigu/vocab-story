@@ -666,10 +666,30 @@ def build(session_path: Path, out_path: Path, ipa_path: str | None, glossary_pat
     phonetics = build_phonetics(load_json_map(ipa_path))
 
     groups_html = "".join(render_group(group, keys, forms, warnings, bool(full_glossary)) for group in groups)
-    input_html = render_table([["原词", "问题", "建议", "是否采用"]] + [
-        [row.get("原词", ""), row.get("问题", ""), row.get("建议", ""), row.get("是否采用", "")]
-        for row in data["input_rows"]
-    ]) if data["input_rows"] else ""
+    input_rows = data["input_rows"]
+    if input_rows:
+        has_verdict = any(row.get("判定", "").strip() for row in input_rows)
+        if has_verdict:
+            input_header = ["原词", "判定", "问题/依据", "建议", "是否采用"]
+            input_body = [
+                [
+                    row.get("原词", ""),
+                    row.get("判定", ""),
+                    row.get("问题/依据") or row.get("问题", ""),
+                    row.get("建议", ""),
+                    row.get("是否采用", ""),
+                ]
+                for row in input_rows
+            ]
+        else:
+            input_header = ["原词", "问题", "建议", "是否采用"]
+            input_body = [
+                [row.get("原词", ""), row.get("问题", ""), row.get("建议", ""), row.get("是否采用", "")]
+                for row in input_rows
+            ]
+        input_html = render_table([input_header] + input_body)
+    else:
+        input_html = ""
     plan_html = render_table([["组", "主题", "词数", "单词"]] + [
         [row.get("组", ""), row.get("主题", ""), row.get("词数", ""), row.get("单词", "")]
         for row in data["plan_rows"]

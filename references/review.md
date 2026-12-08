@@ -9,10 +9,18 @@ Markdown, and this rubric. It does not rewrite the session; it returns a verdict
 - `WORDS` — the user's word list, including glosses.
 - `SESSION.md` — the full session card.
 - `LEVEL` — assumed CEFR level (default B1–B2).
+- `GOAL` — the learner's goal/domain (general, exam, business, medical, ...).
 - `HTML_EXPORT` — yes/no; if yes, sentence-aligned translation and all targets
   in the story are required.
 
 ## Check every item
+
+**Word-list commonness (check first).** Every target must be modern standard
+English. If it is narrow/domain-specific, it must be common in the learner's
+`GOAL` domain and marked B; the requested sense must be the current common
+sense, not an archaic/rare one. B/C/D verdicts must be in
+`## 输入检查`; C/D must be confirmed by the user, never silently replaced. If
+you cannot verify a word, mark it D; do not pass it as A.
 
 1. **Coverage and sense**
    - Every target appears in the story or in a clearly marked micro-context.
@@ -64,8 +72,8 @@ Return strict JSON only:
 }
 ```
 
-- `blockers`: wrong sense, missing target, wrong translation, unanswerable task,
-  unsafe/incorrect content.
+- `blockers`: wrong sense, missing target, unconfirmed C/D commonness,
+  wrong translation, unanswerable task, unsafe/incorrect content.
 - `majors`: unnatural sentence, over-level non-target, ambiguous answer,
   sentence-alignment failure.
 - `minors`: style nits that do not block delivery.

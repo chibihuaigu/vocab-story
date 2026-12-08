@@ -24,6 +24,7 @@
 
 - `SKILL.md` — skill 的入口：触发条件、流程、质量门。
 - `references/prompt.md` — 完整提示词，可直接粘贴到任何聊天模型。
+- 词表体检 — 收到词表先按 A 常用 / B 偏窄 / C 不建议 / D 待确认 判断常用度与时代性；C/D 先确认，避免过时、生造或中式表达。
 - `references/prompt-lite.md` — 手机轻量版，一次一组，不假装跑脚本。
 - `references/learning-design.md` — 为什么这样设计，附研究依据。
 - `references/cefr.md` — 难度和密度速查。
@@ -162,7 +163,7 @@ python3 scripts/export_anki.py \
 ## 当前状态
 
 - v3 提示词、SKILL.md、脚本、模板、测试 fixture 已建立。
-- `python3 tests/run_tests.py` **20/20 通过**。
+- `python3 tests/run_tests.py` **21/21 通过**。
 - v2 baseline（daily-10）：覆盖 10/10，密度 5.91%，故事自然。
 - v2 baseline（mixed-12）：覆盖 12/12，密度 5.75%，形式/多义处理正常。
 - v3 真实生成（daily-10）：覆盖 10/10，密度 5.45%；故事自然，练习可用。

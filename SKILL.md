@@ -84,6 +84,12 @@ If a natural sentence needs an over-level non-target word, change the sentence o
   - mixed-language items;
   - ambiguous items.
   Apply obvious corrections and record them in `## 输入检查`; mark uncertain ones `[待确认]`. Do not silently copy a clear error.
+- **Commonness and currency:** judge the word **and the requested sense** against the learner's goal, using four labels:
+  - **A — common:** modern standard English; general high frequency (roughly the top 5,000); the gloss is the current common sense. Pass without a row.
+  - **B — usable but narrow:** mid-frequency (roughly 5,000–10,000), or common in a specific domain/exam/register (academic, business, medical, regional, formal, informal/slang); or a secondary but current sense. Keep it, add a note and one more common alternative, and do not block.
+  - **C — not recommended:** archaic/obsolete/rare/invented/nonstandard spelling/Chinglish/wrong sense/offensive; or a common word whose requested sense is dated. Pause, propose a replacement, and wait for confirmation.
+  - **D — unconfirmed:** spelling/gloss uncertain, proper noun, sensitive term, or sources conflict. Ask; do not guess.
+  A word can be common but below the learner's target level; mark that separately as `below target`, not as C. The bands are rough, not cutoffs. Use current learner-dictionary labels (archaic/obsolete/rare/dated/formal/informal) and, when available, a frequency source (e.g. Datamuse, COCA/BNC, Google Ngram); if they conflict, mark D. Offline/Lite: say frequency was not verified and use D when unsure. Record only B/C/D and `below target` under `## 输入检查`. If any C/D appears, stop before Step 1 and ask; do not generate the session until confirmed.
 - **Senses:** If the user supplies a Chinese gloss, that sense is authoritative. If no gloss, use the most common/tested sense for the level. Default to **one sense per episode**. Allow a second sense only when the word has two high-value senses, the learner is B2+, and the two senses can appear in separate, clear contexts; log both rows. More than two senses: split into another episode or use a sense card.
 - Flag form conflicts: inflection is allowed; derivation is not (e.g. `decide → decision` changes the word).
 - If the list contains both a base form and a derived form, treat them as separate words and note the relationship.
@@ -132,7 +138,7 @@ python3 scripts/check_coverage.py --words WORDS.txt --session SESSION.md --requi
 - If the episode has a `**跨集复现：**` table, the script also prints `Density incl. recycled` as information. It does not affect PASS/FAIL; the 3–6% gate still uses the current group's new words.
 - If the check fails, revise and re-run. Do not deliver with missing words.
 - The check result must come from the actual command output. If you cannot run it, write `脚本未运行`; never invent a pass.
-- The script checks target coverage, density, structure, table rows, and form logging. It does **not** check non-target difficulty, style, or input errors; audit those manually.
+- The script checks target coverage, density, structure, table rows, and form logging. It does **not** check non-target difficulty, commonness/currency, style, or input errors; audit those manually.
 - `--require-practice` also fails when a target never appears in 学习任务, or when a phrase target only appears inside a longer target phrase.
 - For multi-group sessions the script concatenates all group bodies and all practice sections; coverage/practice are session-level, and density is computed across the whole set. Eyeball each group's density separately before delivery.
 - In `lite` mode, verify the table manually and state that the script was not run.
@@ -172,7 +178,7 @@ Before delivering, verify:
 - [ ] Coverage is 100% at session level.
 - [ ] Density is 3–6% for this group's new words; if earlier words are recycled, density including them is reported and stays reasonable.
 - [ ] Non-target words are at or below the learner's level; any exception is proper/concrete and inferable.
-- [ ] Word-list errors, mixed-language items, and ambiguities are flagged in `## 输入检查`.
+- [ ] Word-list errors, mixed-language items, ambiguities, and commonness flags (B/C/D) are recorded in `## 输入检查`; C/D were confirmed, not silently replaced.
 - [ ] If a word has two senses, they are in separate contexts and both rows are logged.
 - [ ] Grammar and collocations are correct.
 - [ ] Each coverage-table location is real.
@@ -192,7 +198,7 @@ Use `templates/session-card.md` as the structure.
 
 Minimum sections:
 
-1. `## 输入检查` — only when the list has errors, mixed-language items, or ambiguities: original, issue, proposed fix, applied?
+1. `## 输入检查` — only when the list has errors, mixed-language items, ambiguities, or commonness flags (B/C/D): original, verdict, issue/reason, proposed fix, applied?
 2. `## 学习计划` — only when there is more than one group.
 3. `## 第 N 组：主题`
    - `**正文：**`
@@ -207,7 +213,7 @@ Minimum sections:
    - `**复习记录：**` — Day 3/7/14 with real dates and checkboxes
 4. `## 单词总表` — word, part of speech, sense in context, collocation, example.
 5. `## 形式调整说明` — only if any form changed.
-6. `## 质量自检` — coverage, density (new words and recycled), non-target level, input check, structure, script status, productive goal.
+6. `## 质量自检` — coverage, density (new words and recycled), non-target level, commonness (A/B/C/D counts), input check, structure, script status, productive goal.
 7. `## 下一步` — offer new episode, Anki export, quiz, or difficulty adjustment.
 
 Keep the story first. Put translation after a divider so the learner can read English first.
@@ -252,7 +258,7 @@ python3 scripts/pipeline.py \
 
 The pipeline prints a compact JSON summary and exits non-zero if coverage, target cards, word list, cloze inputs, output tasks, review queue, placeholders, or the IPA map are inconsistent. Build once after the Markdown is final; do not rebuild after every CSS tweak, and do not paste the generated HTML or screenshots back into context.
 
-**Fast path:** one model call writes the complete session Markdown; one **independent review** (`references/review.md`, fresh context) verifies meaning/naturalness/translation; one `pipeline.py` call checks and builds; one browser pass verifies visuals. If the review fails, make one targeted repair and re-review. `--verify` checks structure, not semantics.
+**Fast path:** one model call writes the complete session Markdown; one **independent review** (`references/review.md`, fresh context; pass `WORDS`, `SESSION.md`, `LEVEL`, `GOAL`, `HTML_EXPORT`) verifies meaning/naturalness/translation/commonness; one `pipeline.py` call checks and builds; one browser pass verifies visuals. If the review fails, make one targeted repair and re-review. `--verify` checks structure, not semantics.
 
 For existing content or CSS/template changes, make **zero** model calls and rerun `pipeline.py`.
 

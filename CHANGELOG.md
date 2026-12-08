@@ -13,7 +13,8 @@
 - `references/review.md`: independent semantic review gate (fresh context) before build; `--verify` remains structural only. Target cards stay curated; every body word is clickable by default. Non-target words query Youdao's JSONP suggest endpoint for Chinese definitions (cached locally), with a clear failure state and a 有道详情 link; target cards add a 有道词典 button. No bulk background prewriting; pill translation switch added.
 - HTML example: dead “联网查更多” button replaced by “复制词卡”; output tasks get live word/sentence counts.
 - HTML example: target words use a full-word highlight instead of a misaligned bottom stripe; each group gets a 关/逐段/逐句 bilingual switch (paragraph-aligned or sentence-aligned Chinese, hidden by default); touch hint added for clickable background words.
-- Tests: 20/20.
+- Word-list commonness check: goal-aware A/B/C/D verdicts (common / narrow / not recommended / unconfirmed); C/D pause for confirmation, B gets a note and a common alternative; template, prompts, review, and HTML input table updated.
+- Tests: 21/21.
 - Deterministic pipeline benchmark (health 35): median **18 ms** for coverage + build + verify; one-shot content write measured **113.75 s** (81.3 s TTFT, 32.2 s streaming).
 
 ## v1.0.0 — 2026-12-06
