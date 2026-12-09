@@ -30,7 +30,7 @@
 | ID | 属性 | 验证方式 | 当前证据 |
 |---|---|---|---|
 | P1 | 覆盖 + 检索闸门：每个目标进入真实检索；缺目标/缺答案/无输出/额外答案会失败 | `tests/run_tests.py`、`verify_release.py` | Tested |
-| P2 | HTML 安全：用户内容不产生脚本执行/脚本中断 | XSS/`<!--`/撇号回归测试、`verify_release.py` | Tested |
+| P2 | HTML 安全：用户内容不产生脚本执行/脚本中断 | XSS/`<!--`/撇号回归测试、60 个危险字段 fuzz、`verify_release.py` | Tested |
 | P3 | 复习数据只在本机、按课程分开、无 `window.name` | 静态检查 + 浏览器 | Tested |
 | P4 | 复习日期不排到过去；Day 3/7/14 = +2/+6/+13；ICS 未来化 | 浏览器 + 静态检查 | Tested |
 | P5 | 真实 session 可构建 HTML：`第 N 集`、微型语境、4/5 列输入表 | 真实 session 构建测试 | Tested |

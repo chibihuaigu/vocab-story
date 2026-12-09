@@ -112,6 +112,7 @@ def check_static(checks: list[dict[str, Any]]) -> None:
         ".github/workflows/pages.yml",
         "templates/reader.html",
         "scripts/build_html.py",
+        "scripts/fuzz_contract.py",
     ]
     missing = [path for path in required if not (ROOT / path).exists()]
     add(checks, "required-public-files", not missing, "missing: " + ", ".join(missing) if missing else "")
@@ -178,6 +179,8 @@ def main(argv: list[str] | None = None) -> int:
     checks: list[dict[str, Any]] = []
     check_tests(checks)
     check_public(checks)
+    fuzz = run([PYTHON, "scripts/fuzz_contract.py"], timeout=120)
+    add(checks, "html-escaping-fuzz", fuzz.returncode == 0, fuzz.stdout.strip()[-200:])
     check_pipeline(
         checks,
         "pipeline-current",
