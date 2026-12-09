@@ -114,6 +114,8 @@ def check_static(checks: list[dict[str, Any]]) -> None:
         "scripts/build_html.py",
         "scripts/fuzz_contract.py",
         "scripts/model_review.py",
+        "scripts/check_consistency.py",
+        "scripts/make_study_pack.py",
         "docs/review-state-machine.md",
     ]
     missing = [path for path in required if not (ROOT / path).exists()]
@@ -185,6 +187,23 @@ def main(argv: list[str] | None = None) -> int:
     add(checks, "html-escaping-fuzz", fuzz.returncode == 0, fuzz.stdout.strip()[-200:])
     model = run([PYTHON, "scripts/model_review.py"], timeout=60)
     add(checks, "review-state-model", model.returncode == 0, model.stdout.strip()[-200:])
+    consistency = run(
+        [
+            PYTHON,
+            "scripts/check_consistency.py",
+            "tests/real/current-daily-10.md",
+            "tests/fixtures/daily-10-session.md",
+            "tests/real/v3-business-10.md",
+            "tests/real/v3-daily-10.md",
+            "tests/real/v3-errors-8.md",
+            "tests/real/v3-hard-8.md",
+            "tests/real/v3-mixed-12-ep2.md",
+            "tests/real/v3-polysemy-8.md",
+            "tests/real/v3-unrelated-8.md",
+        ],
+        timeout=60,
+    )
+    add(checks, "session-consistency", consistency.returncode == 0, consistency.stdout.strip()[-200:])
     check_pipeline(
         checks,
         "pipeline-current",

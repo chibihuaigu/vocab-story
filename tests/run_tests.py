@@ -20,6 +20,7 @@ import build_html as bh  # noqa: E402
 import check_coverage as cc  # noqa: E402
 import export_anki as ea  # noqa: E402
 import pipeline  # noqa: E402
+import make_study_pack as sp  # noqa: E402
 
 
 def load_module(path: Path):
@@ -836,6 +837,24 @@ def test_pipeline() -> None:
         assert strict["ok"] is False, strict
 
 
+def test_study_pack() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "pack"
+        result = sp.build_pack(
+            ROOT / "tests/real/current-daily-10.md",
+            ROOT / "tests/cases/daily-10.txt",
+            out,
+            7,
+        )
+        assert result["words"] == 10, result
+        pre = (out / "pre_test.md").read_text(encoding="utf-8")
+        post = (out / "post_test.md").read_text(encoding="utf-8")
+        assert "中文提示 → 英文单词" in pre and "中文提示 → 英文单词" in post
+        assert pre != post, "parallel forms should have different order"
+        assert (out / "answer_key.csv").read_text(encoding="utf-8").count("\n") == 21
+        assert (out / "scoring.csv").read_text(encoding="utf-8").count("\n") == 21
+
+
 def test_build_html_verify_catches_missing_output() -> None:
     source = (ROOT / "tests/fixtures/daily-10-session.md").read_text(encoding="utf-8")
     broken = re.sub(r"### 3\. 输出.*?(?=\*\*答案：\*\*)", "", source, flags=re.S)
@@ -862,6 +881,8 @@ def test_referenced_files_exist() -> None:
         "scripts/build_html.py",
         "scripts/fuzz_contract.py",
         "scripts/model_review.py",
+        "scripts/check_consistency.py",
+        "scripts/make_study_pack.py",
         "scripts/benchmark.py",
         "scripts/check_coverage.py",
         "scripts/export_anki.py",
@@ -894,6 +915,7 @@ def main() -> int:
         test_build_html_validation_edges,
         test_build_html_background_glossary,
         test_pipeline,
+        test_study_pack,
         test_build_html_verify_catches_missing_output,
         test_export_anki,
         test_skill_frontmatter,

@@ -132,7 +132,7 @@ By Friday, the team had sent a short report with the new plan. Mr. Hale read it 
 | budget | n. | 预算 | a tight budget, cut the budget, on a budget | The second was the new budget, which was smaller than last year's. |
 | revenue | n. | 营收 | revenue growth, monthly revenue, revenue is up | The first was last month's revenue: it was up. |
 | quarterly | adj. | 季度的 | quarterly report, quarterly results, quarterly review | The third was the quarterly sales report. |
-| streamline | v. | 精简流程 | streamline a process, streamline the steps | "If we streamline these three steps, new people start faster," she said. |
+| streamline | v. | 精简（流程） | streamline a process, streamline the steps | "If we streamline these three steps, new people start faster," she said. |
 | onboarding | n. | 新员工入职（流程） | onboarding process, onboarding plan, a week of onboarding | Maya opened the onboarding plan and showed him the slow parts. |
 | compliance | n. | 合规 | compliance rules, stay in compliance, compliance team | "And compliance is easier to maintain," she said. |
 

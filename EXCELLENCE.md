@@ -12,11 +12,11 @@
 
 这是我在**一个人、一个仓库、无学习者样本、无真机矩阵**的条件下，能诚实定义并执行的上限。它不是字面完美，而是“把能验证的做到最强”：
 
-- **A. 硬约束**：P1–P6、P10–P12 全部 Tested；0 blocker / 0 major。
-- **B. 自动化证据**：24/24 测试；624 个 printable-ASCII/危险字段 fuzz；8432 个复习状态/序列模型检查；三条 pipeline；public scan。
+- **A. 硬约束**：P1–P6、P10–P13 全部 Tested；0 blocker / 0 major。
+- **B. 自动化证据**：25/25 测试；624 个 printable-ASCII/危险字段 fuzz；8432 个复习状态/序列模型检查；三条 pipeline；public scan。
 - **C. 可访问性**：Lighthouse Accessibility / Best Practices / SEO 均 1.00；标签/描述/键盘/打印/390px 已检查。
 - **D. 隐私与控制**：数据流表、按课程本地存储、无 `window.name`、查词缓存可清除、过期复习不排到过去。
-- **E. 语义**：独立复检（Reviewed），不冒充证明。
+- **E. 语义**：独立复检 + AI proxy 英文/翻译审校（Reviewed），不冒充人类母语者/翻译认证。
 - **F. 诚实边界**：P8 学习效果与 P9 真机/网络为 Unknown；有 RCT 协议、设备矩阵清单和形式化模型文档，但没有假装跑过。
 
 **达不到 Apex-1 的情况**：任何一个 Tested 项失败、出现未记录的 blocker/major、或把 Reviewed/Unknown 写成“已证明”。
@@ -64,8 +64,8 @@
 | 输入难度 | Hu & Nation 95–98% 已知词；3–6% 目标密度 | 密度/非目标词审计 | Tested + Reviewed | 非目标词难度靠人审 |
 | 输出 | Swain output hypothesis；Laufer & Hulstijn | 输出题/自查/评审 | Tested + Reviewed | 未测真实产出效果 |
 | 多义与搭配 | 一词一义默认；B2+ 最多两义 | 覆盖表/复检 | Reviewed | HTML 复习按词去重 |
-| 英文自然度 | 母语者/编辑判断；语料搭配 | 独立复检 + 人工抽查 | Reviewed | 无大规模母语者评分 |
-| 中文翻译 | 语义对应、术语一致 | 独立复检 | Reviewed | 无翻译质量指标（MQM）评分 |
+| 英文自然度 | 母语者/编辑判断；语料搭配 | 独立复检 + AI proxy 审校 + 人工抽查 | Reviewed | 无人类母语者评分 |
+| 中文翻译 | 语义对应、术语一致 | 独立复检 + AI proxy 审校 | Reviewed | 无人类翻译/MQM 评分 |
 | 常用度/时代性 | 词典标签 + 频率参考 | A/B/C/D 规则 | Reviewed | 无内置大词频库 |
 | 练习效度 | 答案唯一、可答、区分度 | tests + 人工 | Tested + Reviewed | 无项目反应理论（IRT）分析 |
 | 可访问性 | WCAG 2.2 AA 目标 | Lighthouse/键盘/对比度 | 部分 Tested | 未做屏幕阅读器全量审计 |
@@ -75,9 +75,10 @@
 | 可靠性 | 结构闸门、失败态、缓存 | tests | Tested | 未做长期运行/混沌测试 |
 | 可维护性 | 单一源、测试、CI、文档 | CI/代码审阅 | Reviewed | 无外部长期维护承诺 |
 | 可复现性 | 一条 `verify_release.py` | CI + 本地 | Tested | 依赖 GitHub/浏览器环境 |
+| 内部一致性 | 故事/翻译/覆盖表/单词表/题数/日期 | `check_consistency.py` | Tested | 语义细微差异仍需复检 |
 | 国际化 | 中英双语内容 | 文档审阅 | Reviewed | 不是多语言产品 |
 | 法律/市场 | MIT、隐私说明、demo、安装 | 文档审阅 | Reviewed | 无正式法律/市场调研 |
-| 学习效果 | 随机对照、延迟后测 | 目前只有协议 | Unknown | 未招募学习者 |
+| 学习效果 | 随机对照、延迟后测 | 协议 + study pack 生成器 | Unknown | 未招募学习者/未运行 |
 | 真机/网络 | iOS/Android/打印机/有道失败 | 部分模拟 | Unknown | 未做真机矩阵 |
 
 ## 4. 理论冲突登记（必须做取舍）

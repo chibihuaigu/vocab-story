@@ -834,6 +834,7 @@ def build(session_path: Path, out_path: Path, ipa_path: str | None, glossary_pat
     html_out = template
     for marker, value in payload.items():
         html_out = html_out.replace(marker, value)
+    html_out = "\n".join(line.rstrip() for line in html_out.splitlines()) + "\n"
     out_path.write_text(html_out, encoding="utf-8")
 
     total_cloze = sum(len(group["tasks"]["cloze"]) for group in groups)

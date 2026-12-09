@@ -76,6 +76,19 @@
 - “替代所有词汇教学方法”；
 - “已证明提分”（没有标准化考试结果）。
 
+## 7b. 材料生成
+
+用当前示例生成一套 pre/post 材料：
+
+```bash
+python3 scripts/make_study_pack.py \
+  --session tests/real/current-daily-10.md \
+  --words tests/cases/daily-10.txt \
+  --out /tmp/study-pack
+```
+
+会生成 `pre_test.md`、`post_test.md`、`answer_key.csv`、`scoring.csv`。它**不产生效果证据**，只把实验材料准备好。
+
 ## 8. 当前状态
 
 - 协议：已写；**未注册、未招募、未运行**。

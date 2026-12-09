@@ -35,14 +35,15 @@
 | P4 | 复习日期不排到过去；Day 3/7/14 = +2/+6/+13；ICS 未来化 | 浏览器 + 有限状态模型检查（8432 例） | Tested + model-checked |
 | P5 | 真实 session 可构建 HTML：`第 N 集`、微型语境、4/5 列输入表 | 真实 session 构建测试 | Tested |
 | P6 | IPA 可选：缺 IPA 默认通过，`--require-ipa` 才严格失败 | `tests/run_tests.py` | Tested |
-| P7 | 英文/中文/教学语义：自然度、义项、翻译、练习可答 | 独立复检 + 人工抽查 | Reviewed（不是证明） |
-| P8 | 学习效果：学习者是否真的记得/用得出 | 需要随机对照/延迟后测 | Unknown |
+| P7 | 英文/中文/教学语义：自然度、义项、翻译、练习可答 | 独立复检 + AI proxy 英文/翻译审校 + 人工抽查 | Reviewed（不是证明，也不是人类母语者认证） |
+| P8 | 学习效果：学习者是否真的记得/用得出 | 需要随机对照/延迟后测；材料生成器已就绪 | Unknown |
 | P9 | 真机/网络：豆包真机、真实打印机、有道失败 | 需要设备/网络实测 | Unknown（部分模拟） |
 | P10 | 示例与发布页：demo 可复现、Pages 部署 | `docs/demo.html` + Pages workflow | Tested at deploy time |
 | P11 | 可访问性：自动审计无失败、标签/描述一致 | Lighthouse + 静态检查 | Tested（自动；屏幕阅读器仍 Unknown） |
 | P12 | 隐私控制：本地复习/查词缓存可清除 | 静态检查 + 浏览器 | Tested |
+| P13 | 卡片内部一致：故事/翻译/覆盖表/单词表/题数/日期互相一致 | `check_consistency.py` | Tested |
 
-**发布判定：** P1–P6、P10–P12 为 Tested，P7 为 Reviewed，P8/P9 明确 Unknown，且 0 blocker / 0 major。
+**发布判定：** P1–P6、P10–P13 为 Tested，P7 为 Reviewed，P8/P9 明确 Unknown，且 0 blocker / 0 major。
 **不声称：** “数学证明的完美”“零质量损失”“已被证明提分”。
 **为什么不用数学证明：** 数学证明要求形式化规格和所有情况推导；语言自然度、教学效果、市场接受度不是封闭公理系统，无法用同一标准证明。把它们标成 Reviewed/Unknown，比假装证明更诚实。
 
@@ -113,7 +114,7 @@
 - **HTML 结构**：`第 N 集` 不能构建、微型语境丢失、缺目标/缺完形答案可通过、缺 IPA 硬失败；均已修复并加测试。
 - **内容规则**：常用度 A/B/C/D 矛盾、改错答案过宽、5 词产出承诺过满、复习日期不一致；已收紧规则和示例。
 
-当前证据：`tests/run_tests.py` **24/24**；`check_public.py` 通过；`current-daily-10` / daily fixture / `v3-mixed-12-ep2`（不带 `--words`）pipeline `ok`；`docs/demo.html` 与源文件可复现；浏览器 1280px / 390px、print 模拟通过。
+当前证据：`tests/run_tests.py` **25/25**；`check_public.py` 通过；`current-daily-10` / daily fixture / `v3-mixed-12-ep2`（不带 `--words`）pipeline `ok`；`docs/demo.html` 与源文件可复现；浏览器 1280px / 390px、print 模拟通过。
 
 ## 2026-12-09 最终 release gate
 
@@ -124,4 +125,4 @@
 
 发布候选版状态：**已提交 `02383fb` 并推送 `main`；GitHub Pages 已部署：<https://chibihuaigu.github.io/vocab-story/>。**
 
-可执行校验：`python3 scripts/verify_release.py` → **PASS**（24/24 tests、public scan、current/daily/mixed pipeline、HTML 隐私/转义/复习队列/可访问性/缓存控制静态检查）。
+可执行校验：`python3 scripts/verify_release.py` → **PASS**（25/25 tests、public scan、current/daily/mixed pipeline、HTML 隐私/转义/复习队列/可访问性/缓存控制静态检查）。

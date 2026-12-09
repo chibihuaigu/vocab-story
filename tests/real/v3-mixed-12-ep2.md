@@ -47,12 +47,12 @@ The report went out at 11:55. Daniel read it, nodded, and asked if she could do 
 | bank | bank | 第 1 段第 2 句 | 银行（她工作的金融机构；只取此义） | 无 |
 | communication | communication | 第 2 段第 4 句 | 沟通（名词） | 无 |
 | analysis | analysis | 第 2 段第 2 句 | 分析（单数名词） | 无 |
-| analyses | analyses | 第 2 段第 3 句 | 案例分析（复数名词） | 无 |
+| analyses | analyses | 第 2 段第 3 句 | 分析（复数；此处指案例分析） | 无 |
 | promising | promising | 第 3 段第 3 句 | 有希望的（形容词） | 无 |
 | workload | workload | 第 3 段第 4 句 | 工作量（名词） | 无 |
 | remote | remote | 第 2 段第 4 句 | 远程办公的（形容词） | 无 |
 | burnout | burnout | 第 3 段第 4 句 | 职业倦怠（名词） | 无 |
-| follow-up | follow-up | 第 4 段第 1 句 | 跟进的（名词作定语） | 无 |
+| follow-up | follow-up | 第 4 段第 1 句 | 跟进（的消息；名词作定语） | 无 |
 | prioritise | prioritise | 第 4 段第 1 句 | 优先处理（动词，英式拼写） | 无 |
 
 **跨集复现：**
