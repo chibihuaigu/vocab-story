@@ -864,6 +864,7 @@ def test_referenced_files_exist() -> None:
         "scripts/export_anki.py",
         "scripts/fetch_ipa.py",
         "scripts/pipeline.py",
+        "scripts/verify_release.py",
     ]
     for rel in paths:
         assert (ROOT / rel).exists(), rel

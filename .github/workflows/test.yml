@@ -19,3 +19,5 @@ jobs:
         run: python3 tests/run_tests.py
       - name: Public privacy scan
         run: python3 scripts/check_public.py
+      - name: Verify release contract
+        run: python3 scripts/verify_release.py

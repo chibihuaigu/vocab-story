@@ -16,6 +16,34 @@
 - 文档里没有“已证明零损失”“完美”这类无法验证的承诺。
 - 隐私边界写清楚：哪些内容会发给有道、哪些只在本机。
 
+## 可验证发布标准
+
+“可验证”不等于“数学证明”。这里指：每条 P0/P1 属性都有**明确的检查方式**和**证据等级**；不能验证的，必须标成 Unknown 并写进限制，不能假装通过。
+
+| 证据等级 | 含义 |
+|---|---|
+| **Tested** | 有可重复的测试/命令，失败会返回非 0 |
+| **Reviewed** | 独立评审（fresh context）按 rubric 检查过，不是形式证明 |
+| **Empirical** | 有学习者实验/统计证据；本仓库目前没有 |
+| **Unknown** | 未验证，必须在 README/QUALITY 中写明 |
+
+| ID | 属性 | 验证方式 | 当前证据 |
+|---|---|---|---|
+| P1 | 覆盖 + 检索闸门：每个目标进入真实检索；缺目标/缺答案/无输出/额外答案会失败 | `tests/run_tests.py`、`verify_release.py` | Tested |
+| P2 | HTML 安全：用户内容不产生脚本执行/脚本中断 | XSS/`<!--`/撇号回归测试、`verify_release.py` | Tested |
+| P3 | 复习数据只在本机、按课程分开、无 `window.name` | 静态检查 + 浏览器 | Tested |
+| P4 | 复习日期不排到过去；Day 3/7/14 = +2/+6/+13；ICS 未来化 | 浏览器 + 静态检查 | Tested |
+| P5 | 真实 session 可构建 HTML：`第 N 集`、微型语境、4/5 列输入表 | 真实 session 构建测试 | Tested |
+| P6 | IPA 可选：缺 IPA 默认通过，`--require-ipa` 才严格失败 | `tests/run_tests.py` | Tested |
+| P7 | 英文/中文/教学语义：自然度、义项、翻译、练习可答 | 独立复检 + 人工抽查 | Reviewed（不是证明） |
+| P8 | 学习效果：学习者是否真的记得/用得出 | 需要随机对照/延迟后测 | Unknown |
+| P9 | 真机/网络：豆包真机、真实打印机、有道失败 | 需要设备/网络实测 | Unknown（部分模拟） |
+| P10 | 示例与发布页：demo 可复现、Pages 部署 | `docs/demo.html` + Pages workflow | Tested at deploy time |
+
+**发布判定：** P1–P6、P10 为 Tested，P7 为 Reviewed，P8/P9 明确 Unknown，且 0 blocker / 0 major。
+**不声称：** “数学证明的完美”“零质量损失”“已被证明提分”。
+**为什么不用数学证明：** 数学证明要求形式化规格和所有情况推导；语言自然度、教学效果、市场接受度不是封闭公理系统，无法用同一标准证明。把它们标成 Reviewed/Unknown，比假装证明更诚实。
+
 ## 严重级别
 
 - **Blocker**：教错内容、安装/运行直接失败、隐私泄露、正常输入崩溃、核心承诺不成立。
@@ -83,7 +111,7 @@
 - **HTML 结构**：`第 N 集` 不能构建、微型语境丢失、缺目标/缺完形答案可通过、缺 IPA 硬失败；均已修复并加测试。
 - **内容规则**：常用度 A/B/C/D 矛盾、改错答案过宽、5 词产出承诺过满、复习日期不一致；已收紧规则和示例。
 
-当前证据：`tests/run_tests.py` **24/24**；`check_public.py` 通过（54 files）；`current-daily-10` / daily fixture / `v3-mixed-12-ep2`（不带 `--words`）pipeline `ok`；`docs/demo.html` 与源文件可复现；浏览器 1280px / 390px、print 模拟通过。
+当前证据：`tests/run_tests.py` **24/24**；`check_public.py` 通过；`current-daily-10` / daily fixture / `v3-mixed-12-ep2`（不带 `--words`）pipeline `ok`；`docs/demo.html` 与源文件可复现；浏览器 1280px / 390px、print 模拟通过。
 
 ## 2026-12-09 最终 release gate
 
@@ -93,3 +121,5 @@
 - 本段证据改为 public 三份 session，并记录最终结论。
 
 发布候选版状态：**已提交 `02383fb` 并推送 `main`；GitHub Pages 已部署：<https://chibihuaigu.github.io/vocab-story/>。**
+
+可执行校验：`python3 scripts/verify_release.py` → **PASS**（24/24 tests、public scan、current/daily/mixed pipeline、HTML 隐私/转义/复习队列静态检查）。

@@ -143,6 +143,12 @@ python3 scripts/pipeline.py \
 ## 质量门
 
 ```bash
+python3 scripts/verify_release.py
+```
+
+它会跑测试、公开扫描、三份代表性 pipeline，并检查 HTML 隐私/转义/复习队列；这是 `QUALITY.md` 的可执行版本。单独调试时也可以跑：
+
+```bash
 python3 tests/run_tests.py
 python3 scripts/check_public.py
 python3 scripts/pipeline.py \
