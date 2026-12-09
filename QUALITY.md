@@ -92,4 +92,4 @@
 - 字号按钮从实际 computed size 初始化，桌面 19→20→19px，390px 同样生效。
 - 本段证据改为 public 三份 session，并记录最终结论。
 
-发布候选版状态：**工作树 PASS；尚未 commit/push，等待用户确认。**
+发布候选版状态：**已提交 `02383fb` 并推送 `main`；GitHub Pages 已部署：<https://chibihuaigu.github.io/vocab-story/>。**
