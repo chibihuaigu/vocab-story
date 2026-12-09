@@ -16,11 +16,12 @@ Markdown, and this rubric. It does not rewrite the session; it returns a verdict
 ## Check every item
 
 **Word-list commonness (check first).** Every target must be modern standard
-English. If it is narrow/domain-specific, it must be common in the learner's
-`GOAL` domain and marked B; the requested sense must be the current common
+English. If it is narrow/domain-specific, mark B and note whether it matches the
+learner's `GOAL`; do not call it C just for being narrow. A secondary but
+current sense may also be B. The requested sense must be the current common
 sense, not an archaic/rare one. B/C/D verdicts must be in
 `## 输入检查`; C/D must be confirmed by the user, never silently replaced. If
-you cannot verify a word, mark it D; do not pass it as A.
+you cannot verify a word, mark it D; do not pass it as A. Use the decision order: form/sense first, then goal/domain/register, then frequency; do not label a low-frequency word C if it is common in the learner's GOAL domain.
 
 1. **Coverage and sense**
    - Every target appears in the story or in a clearly marked micro-context.
@@ -40,10 +41,10 @@ you cannot verify a word, mark it D; do not pass it as A.
    - If `HTML_EXPORT=yes`, each English sentence has a matching Chinese sentence
      (same count, same order); otherwise `逐句` must be disabled.
 5. **Retrieval practice**
-   - Every target appears in at least one of cloze, recall, output, correction.
+   - Every target appears in at least one cloze blank, recall answer, or output word list. Correction prompts/answers and model answers do not count.
    - Cloze answers are unique; blanks do not give the answer away.
-   - Recall cues point to the sense used in the story.
-   - Output task: 5 target words, 3–5 sentences, doable from the story.
+   - Recall cues point to the sense used in the story. For polysemy, each logged sense has its own retrieval cue; an output list must specify which sense is required.
+   - Output task: 3–5 target words (5 default; 3–4 for hard sets), 3–5 sentences, doable from the story. All other targets must be retrieved elsewhere.
    - Correction items contain exactly one clear error and a correct answer.
 6. **HTML export specifics**
    - All targets are in the story (not only in the word list/coverage table).

@@ -13,15 +13,15 @@
 
 **正文：**
 
-In the old port, Mara's café stood between the old market and a new glass skyscraper. Behind the market, the coastline ran north, gray in winter, busy with small boats in summer.
+In the old port, Mara's café stood between the old market and a new glass **skyscraper**. Behind the market, the **coastline** ran north, gray in winter, busy with small boats in summer.
 
-The skyscraper belonged to a company that made quantum computers. Nobody in the market understood the word quantum, but everyone understood the building: thirty floors, cold blue light, people who never looked down.
+The skyscraper belonged to a company that made **quantum** computers. Nobody in the market understood the word quantum, but everyone understood the building: thirty floors, cold blue light, people who never looked down.
 
-Mara opened the café eleven years ago. This winter her budget was tight: fish was expensive, and the roof needed fixing. Every morning she bought groceries next door and cooked from one recipe, her grandmother's soup.
+Mara opened the café eleven years ago. This winter her **budget** was tight: fish was expensive, and the roof needed fixing. Every morning she bought **groceries** next door and cooked from one **recipe**, her grandmother's soup.
 
-At first the office workers did not come. They had a prejudice against the old market: too loud, too dirty. The market people had a prejudice too: the new employees were cold and rich. For months, the two sides shared one street and nothing else.
+At first the office workers did not come. They had a **prejudice** against the old market: too loud, too dirty. The market people had a prejudice too: the new employees were cold and rich. For months, the two sides shared one street and nothing else.
 
-Then one rainy Friday, a manager named Priya walked in. She ordered the soup, ate it slowly, and asked for another bowl. "We have a deadline next week," she said. "Lunch for forty people. Can you do it?"
+Then one rainy Friday, a manager named Priya walked in. She ordered the soup, ate it slowly, and asked for another bowl. "We have a **deadline** next week," she said. "Lunch for forty people. Can you do it?"
 
 Mara looked at her small kitchen and her small budget. Through the window she could see the coastline, calm under the rain. "Yes," she said. "But you'll have to help me carry the pots."
 
@@ -61,6 +61,8 @@ On Monday, Priya came back with two colleagues. They carried the pots up thirty 
 **学习任务：**
 
 ### 1. 完形填空（5 题）
+
+**词库：** quantum, groceries, skyscraper, prejudice, budget, coastline, recipe, deadline
 
 从本组故事中选句，填入一个目标词（必要时可作最小形式变化）：
 
@@ -104,7 +106,7 @@ On Monday, Priya came back with two colleagues. They carried the pots up thirty 
 - 改错：
   1. I need to buy groceries for dinner.（“食品杂货”常用复数 groceries）
   2. She has a prejudice against the new staff.（prejudice 后接 against）
-  3. We must finish the report by the deadline.（截止期限前用 by，不用 until）
+  3. We must finish the report by the deadline.（finish 是瞬间动作，截止期限前用 by；until 用于持续动作，如 work until the deadline）
 
 **复习建议：**
 
@@ -114,6 +116,14 @@ On Monday, Priya came back with two colleagues. They carried the pots up thirty 
 - Day 14：混合复习；把这 8 个词重新编进一个新的小场景。
 
 ---
+
+**复习记录：**
+
+| Day | 日期 | 任务 | 完成 |
+|---|---|---|---|
+| Day 3 | 2026-12-08 | 回忆题 | ☐ |
+| Day 7 | 2026-12-12 | 输出 + 改错 | ☐ |
+| Day 14 | 2026-12-19 | 混合复习 | ☐ |
 
 ## 单词总表
 

@@ -1,0 +1,42 @@
+{
+  "commute": {
+    "us": "kəˈmjuːt",
+    "uk": "kəˈmjuːt"
+  },
+  "groceries": {
+    "us": "ˈɡroʊsəriz",
+    "uk": "ˈɡrəʊsəriz"
+  },
+  "receipt": {
+    "us": "rɪˈsiːt",
+    "uk": "rɪˈsiːt"
+  },
+  "laundry": {
+    "us": "ˈlɔndri",
+    "uk": "ˈlɔːndri"
+  },
+  "neighbor": {
+    "us": "ˈneɪbər",
+    "uk": "ˈneɪbə(r)"
+  },
+  "borrow": {
+    "us": "ˈbɔːroʊ",
+    "uk": "ˈbɒrəʊ"
+  },
+  "overdue": {
+    "us": "ˌoʊvərˈduː",
+    "uk": "ˌəʊvəˈdjuː"
+  },
+  "cozy": {
+    "us": "ˈkoʊzi",
+    "uk": "ˈkəʊzi"
+  },
+  "stain": {
+    "us": "steɪn",
+    "uk": "steɪn"
+  },
+  "leftover": {
+    "us": "ˈleftoʊvər",
+    "uk": "ˈleftəʊvə(r)"
+  }
+}

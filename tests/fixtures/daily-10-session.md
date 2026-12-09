@@ -1,3 +1,9 @@
+## 输入检查
+
+| 原词 | 判定 | 问题/依据 | 建议 | 是否采用 |
+|---|---|---|---|---|
+| overdue | B 可用但偏窄 | 中频，账单/借还场景，B2 左右 | 保留，注明场景（更常用：late） | 是 |
+
 ## 第 1 组：The Overdue Sunday
 
 **正文：**
@@ -29,17 +35,20 @@ Maya's Sunday began with a **commute** she did not expect. The bus was late, so 
 
 ### 1. 完形填空（5 题）
 
+**词库：** commute, groceries, receipt, laundry, neighbor, borrow, overdue, cozy, stain, leftover
+
 1. Maya's Sunday began with a ______ she did not expect.
 2. At the checkout, she asked for a ______ and tucked it into her coat pocket.
 3. She knocked on her ______'s door to borrow some stain remover.
 4. "It's already ______ from last time," Mr. Chen said.
 5. That evening, she made a ______ corner on the sofa.
 
-### 2. 回忆（3 题）
+### 2. 回忆（4 题）
 
 1. 食品杂货 → ______
 2. 污渍 → ______
 3. 剩下的（饭菜） → ______
+4. 向别人借入（动词） → ______
 
 ### 3. 输出（1 题）
 
@@ -50,7 +59,7 @@ Maya's Sunday began with a **commute** she did not expect. The bus was late, so 
 **答案：**
 
 - 完形：1. commute 2. receipt 3. neighbor 4. overdue 5. cozy
-- 回忆：1. groceries 2. stain 3. leftover
+- 回忆：1. groceries 2. stain 3. leftover 4. borrow
 - 输出：Model answer（不是唯一答案）：
   My Saturday started with a short commute to the market. I bought groceries and did the laundry in the afternoon. In the evening, I made a cozy corner on the sofa and ate leftover pasta. It was a quiet but satisfying day.
 
@@ -58,8 +67,16 @@ Maya's Sunday began with a **commute** she did not expect. The bus was late, so 
 
 - Day 1：读故事 + 完形
 - Day 3：回忆
-- Day 7：输出 + 改错
+- Day 7：输出
 - Day 14：把 `commute / groceries / cozy` 编进新一集
+
+**复习记录：**
+
+| Day | 日期 | 任务 | 完成 |
+|---|---|---|---|
+| Day 3 | 2026-12-11 | 回忆题 | ☐ |
+| Day 7 | 2026-12-15 | 输出 | ☐ |
+| Day 14 | 2026-12-22 | 混合复习 | ☐ |
 
 ---
 
@@ -85,7 +102,7 @@ Maya's Sunday began with a **commute** she did not expect. The bus was late, so 
 ## 质量自检
 
 - 覆盖率：100%（10/10）
-- 目标词密度：约 5.7%
+- 目标词密度：约 5.61%
 - 结构：完整
 - 脚本：已运行（fixture 测试用）
 - 备注：故事为教学示例，难度约 B1。

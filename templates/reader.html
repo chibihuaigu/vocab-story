@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>__PAGE_TITLE__</title>
+<link rel="icon" href="data:,">
 <style>
   :root {
     --paper: #f7f2e8;
@@ -252,6 +253,8 @@
     body { background: #fff; }
     .wrap { max-width: none; padding: 0; }
     .translation[hidden] { display: block !important; }
+    .group[data-mode="paragraph"] .translation,
+    .group[data-mode="sentence"] .translation { display: none !important; }
     details.panel { border: 0; padding: 0; }
     details.panel > summary { display: none; }
   }
@@ -835,7 +838,7 @@
     .rail-kicker { display: none; }
     .station-kicker { display: none; }
     .rail-foot { font-size: 8px; white-space: nowrap; }
-    .story { font-size: 17px; }
+    .story { font-size: var(--story-size); }
     .controls .btn { padding: 6px 9px; }
     .legend { gap: 12px; font-size: 10.5px; }
     .card { left: 8px; right: 8px; bottom: 8px; padding: 0 18px 18px; }
@@ -1260,6 +1263,10 @@
     border-top: 1px solid var(--line);
   }
   .rq-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .rq-head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .rq-note { margin: -4px 0 12px; font-family: var(--sans); font-size: 12px; color: var(--muted); }
+  .rq-other { margin-top: 12px; font-family: var(--sans); font-size: 12px; color: var(--muted); line-height: 1.7; }
+  .rq-other a { color: var(--accent); text-decoration: none; }
   .rq-head h2 { font-family: var(--serif); font-size: 26px; font-weight: 500; margin: 2px 0 0; }
   .rq-status { font-family: var(--sans); font-size: 13px; color: var(--muted); margin: 8px 0 14px; }
   .rq-due { display: grid; gap: 8px; }
@@ -1383,7 +1390,7 @@
     .meta { gap: 12px; font-size: 11.5px; }
     .controls { gap: 12px; }
     .group h2 { font-size: 22px; }
-    .story { font-size: 18px; }
+    .story { font-size: var(--story-size); }
     .card {
       left: 12px;
       right: 12px;
@@ -1397,7 +1404,7 @@
   }
   @media (max-width: 520px) {
     h1 { font-size: 34px; }
-    .story { font-size: 17.5px; }
+    .story { font-size: var(--story-size); }
   }
   @media print {
     .progress-thin, .controls, .group-tools, .card, .backdrop, .toast, .cloze-actions, .foot { display: none !important; }
@@ -1440,6 +1447,8 @@
   const FULL_GLOSSARY = __FULL_GLOSSARY__;
 
   const PHONETICS = __PHONETICS__;
+  const SESSION_ID = __SESSION_ID__;
+  const TARGET_COUNT = __TARGET_COUNT__;
 
   const LOOKUP_CACHE_KEY = "vocab-story-dict-v2";
   const LOOKUP_CACHE = (() => {
@@ -1789,7 +1798,7 @@
     });
   }
 
-  const totalWords = Object.keys(GLOSSARY).length;
+  const totalWords = TARGET_COUNT;
   const gauge = document.getElementById("gauge");
   for (let index = 0; index < totalWords; index += 1) {
     gauge.append(document.createElement("span"));
@@ -1962,6 +1971,7 @@
   }
 
   function setGroupMode(group, mode) {
+    group.dataset.mode = mode;
     const story = group.querySelector(".story:not(.story-sentences)");
     const sentenceView = group.querySelector(".story-sentences");
     if (story) {
@@ -2021,7 +2031,7 @@
       });
 
       story.after(sentenceView);
-      panel.remove();
+      panel.hidden = true;
 
       const modeSwitch = group.querySelector(".mode-switch");
       modeSwitch.querySelectorAll("[data-mode]").forEach((button) => {
@@ -2067,7 +2077,12 @@
     toast(ok ? "词卡已复制" : "复制失败，请手动选中");
   });
 
+  const firstStory = document.querySelector(".story");
   let storySize = 18;
+  if (firstStory) {
+    const computedSize = parseFloat(getComputedStyle(firstStory).fontSize);
+    if (Number.isFinite(computedSize)) storySize = computedSize;
+  }
   document.getElementById("font-down").addEventListener("click", () => {
     storySize = Math.max(16, storySize - 1);
     document.documentElement.style.setProperty("--story-size", storySize + "px");
@@ -2212,7 +2227,7 @@
 
   function initWordListIPA() {
     const table = document.querySelector(".wordlist-table");
-    if (!table) return;
+    if (!table || !Object.keys(PHONETICS).length) return;
     const head = table.querySelector("thead tr");
     if (head && !head.querySelector(".ipa-head")) {
       const th = document.createElement("th");
@@ -2232,8 +2247,12 @@
     });
   }
 
-  const REVIEW_KEY = "vocab-story-review-v1";
-  const REVIEW_WINDOW_PREFIX = "vocab-story-review:";
+  const REVIEW_PREFIX = "vocab-story-review-v2:";
+  const REVIEW_KEY = REVIEW_PREFIX + SESSION_ID;
+
+  function sessionTitle() {
+    return document.title.replace(/ · 词文串学$/, "");
+  }
 
   function localISO(date = new Date()) {
     const year = date.getFullYear();
@@ -2263,59 +2282,203 @@
     }[ch]));
   }
 
+  function normalizeReviewState(value) {
+    if (!value || typeof value !== "object") return null;
+    if (!value.words || typeof value.words !== "object" || Array.isArray(value.words)) return null;
+    const words = {};
+    const today = localISO();
+    Object.entries(value.words).forEach(([word, item]) => {
+      if (!item || typeof item !== "object") return;
+      const stage = Number(item.stage);
+      const due = typeof item.due === "string" && /^\d{4}-\d{2}-\d{2}$/.test(item.due) ? item.due : today;
+      words[word] = {
+        stage: Number.isFinite(stage) ? Math.max(0, Math.min(3, stage)) : 0,
+        due: due < today ? today : due,
+        sense: item.sense || "",
+        ipa: item.ipa || "",
+        group: item.group || "",
+        done: item.done || "",
+      };
+    });
+    return {
+      sessionId: value.sessionId || SESSION_ID,
+      title: value.title || sessionTitle(),
+      href: value.href || location.href,
+      createdAt: typeof value.createdAt === "string" ? value.createdAt : localISO(),
+      words,
+    };
+  }
+
   function loadReview() {
     try {
       const raw = localStorage.getItem(REVIEW_KEY);
-      if (raw) return JSON.parse(raw);
-    } catch (error) {
-      /* fall through to the window.name copy */
-    }
-    // Some preview sandboxes reset localStorage on reload; window.name survives
-    // in the same tab, so it keeps the demo working there.
-    if (typeof window.name === "string" && window.name.startsWith(REVIEW_WINDOW_PREFIX)) {
-      try {
-        return JSON.parse(window.name.slice(REVIEW_WINDOW_PREFIX.length));
-      } catch (error) {
-        return null;
+      if (raw) {
+        const normalized = normalizeReviewState(JSON.parse(raw));
+        if (normalized) {
+          saveReview(normalized);
+          return normalized;
+        }
       }
+    } catch (error) {
+      return null;
     }
     return null;
   }
 
   function saveReview(state) {
-    const json = JSON.stringify(state);
+    const normalized = normalizeReviewState(state);
+    if (!normalized) return;
+    const json = JSON.stringify(normalized);
     try {
       localStorage.setItem(REVIEW_KEY, json);
     } catch (error) {
       /* storage may be unavailable; the queue still works for this page */
     }
+  }
+
+  function listReviewStates() {
+    const states = [];
     try {
-      window.name = REVIEW_WINDOW_PREFIX + json;
+      for (let index = 0; index < localStorage.length; index += 1) {
+        const key = localStorage.key(index);
+        if (!key || !key.startsWith(REVIEW_PREFIX)) continue;
+        try {
+          const state = normalizeReviewState(JSON.parse(localStorage.getItem(key) || "null"));
+          if (state) states.push(state);
+        } catch (error) {
+          /* skip a corrupted entry, keep the rest */
+        }
+      }
+    } catch (error) {
+      /* storage unavailable */
+    }
+    return states;
+  }
+
+  function safeHref(value) {
+    try {
+      const url = new URL(value, location.href);
+      if (["http:", "https:", "file:"].includes(url.protocol)) return url.href;
     } catch (error) {
       /* ignore */
     }
+    return "";
   }
 
   function buildReviewState() {
     const today = localISO();
     const words = {};
     document.querySelectorAll(".wordlist-table .w").forEach((button) => {
-      const word = button.dataset.w;
-      const info = GLOSSARY[word] || {};
+      const word = button.dataset.base || button.dataset.w;
+      const info = GLOSSARY[button.dataset.w] || GLOSSARY[word] || {};
+      if (words[word]) return;
       words[word] = {
+        word: button.textContent.trim(),
         stage: 0,
-        due: addDays(today, 3),
+        due: addDays(today, 2),
         sense: info.sense || "",
         ipa: PHONETICS[word] || "",
         group: info.group || "",
       };
     });
-    return { createdAt: today, words };
+    return {
+      sessionId: SESSION_ID,
+      title: sessionTitle(),
+      href: location.href,
+      createdAt: today,
+      words,
+    };
+  }
+
+  function icsEscape(value) {
+    return String(value)
+      .replace(/\\/g, "\\\\")
+      .replace(/\r?\n/g, "\\n")
+      .replace(/,/g, "\\,")
+      .replace(/;/g, "\\;");
+  }
+
+  function downloadReviewICS(state) {
+    if (!state) return;
+    const title = state.title || sessionTitle();
+    const start = state.createdAt || localISO();
+    const today = localISO();
+    const base = start < today ? today : start;
+    const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+    const events = [[3, 2], [7, 6], [14, 13]].map(([day, offset]) => {
+      const date = addDays(base, offset).replace(/-/g, "");
+      return [
+        "BEGIN:VEVENT",
+        "UID:" + SESSION_ID + "-day" + day + "@vocab-story",
+        "DTSTAMP:" + stamp,
+        "DTSTART;VALUE=DATE:" + date,
+        "SUMMARY:" + icsEscape("vocab-story 复习：" + title + "（Day " + day + "）"),
+        "DESCRIPTION:" + icsEscape("打开课程页面复习：" + location.href),
+        "END:VEVENT",
+      ].join("\r\n");
+    }).join("\r\n");
+    const body = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//vocab-story//review//EN",
+      "CALSCALE:GREGORIAN",
+      events,
+      "END:VCALENDAR",
+      "",
+    ].join("\r\n");
+    const blob = new Blob([body], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "vocab-story-review.ics";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast("已导出日历；用日历 App 打开即可提醒");
+  }
+
+  function renderOtherReviews() {
+    const el = document.getElementById("rq-other");
+    if (!el) return;
+    const today = localISO();
+    const due = listReviewStates()
+      .filter((state) => state.sessionId !== SESSION_ID)
+      .map((state) => ({
+        state,
+        count: Object.values(state.words).filter(
+          (item) => item.stage < 3 && item.due && item.due <= today
+        ).length,
+      }))
+      .filter((item) => item.count > 0);
+    el.innerHTML = "";
+    if (!due.length) {
+      el.hidden = true;
+      return;
+    }
+    el.hidden = false;
+    const label = document.createElement("strong");
+    label.textContent = "其他课程到期：";
+    el.append(label);
+    due.forEach(({ state, count }, index) => {
+      if (index) el.append(document.createTextNode(" · "));
+      const href = safeHref(state.href);
+      if (href) {
+        const link = document.createElement("a");
+        link.href = href;
+        link.textContent = state.title;
+        el.append(link);
+      } else {
+        el.append(document.createTextNode(state.title));
+      }
+      el.append(document.createTextNode("（" + count + " 词）"));
+    });
   }
 
   function initReviewQueue() {
     const joinButton = document.getElementById("rq-join");
     const resetButton = document.getElementById("rq-reset");
+    const icsButton = document.getElementById("rq-ics");
     const statusEl = document.getElementById("rq-status");
     const dueEl = document.getElementById("rq-due");
     const outputEl = document.getElementById("rq-output");
@@ -2326,19 +2489,22 @@
     function renderReview() {
       if (!reviewState) {
         joinButton.hidden = false;
-        statusEl.textContent = "还没有加入。加入后按 Day 3 / 7 / 14 提醒你回来复习这 " + Object.keys(GLOSSARY).length + " 个词。";
+        if (icsButton) icsButton.hidden = true;
+        statusEl.textContent = "还没有加入。加入后按 Day 3 / 7 / 14 复习这 " + TARGET_COUNT + " 个词；到期词会显示在这里，可导出日历提醒。";
         dueEl.innerHTML = "";
         outputEl.hidden = true;
+        renderOtherReviews();
         return;
       }
 
+      joinButton.hidden = true;
+      if (icsButton) icsButton.hidden = false;
       const today = localISO();
       const entries = Object.entries(reviewState.words);
       const undone = entries.filter(([, item]) => item.stage < 3);
-      const due = undone.filter(([, item]) => item.due <= today);
-      const nextDue = undone.map(([, item]) => item.due).sort()[0];
+      const due = undone.filter(([, item]) => item.due && item.due <= today);
+      const nextDue = undone.map(([, item]) => item.due).filter(Boolean).sort()[0];
 
-      joinButton.hidden = true;
       const batch = due.slice(0, 5);
       if (due.length) {
         statusEl.textContent =
@@ -2354,12 +2520,13 @@
 
       dueEl.innerHTML = "";
       batch.forEach(([word, item]) => {
+        const display = item.word || word;
         const row = document.createElement("div");
         row.className = "rq-item";
         row.innerHTML =
-          '<span class="rq-sense">' + escapeHtml(item.sense || word) + "</span>" +
+          '<span class="rq-sense">' + escapeHtml(item.sense || display) + "</span>" +
           '<span class="rq-group">' + escapeHtml(item.group || "") + "</span>" +
-          '<span class="rq-answer" hidden><strong>' + escapeHtml(word) + "</strong> " +
+          '<span class="rq-answer" hidden><strong>' + escapeHtml(display) + "</strong> " +
           '<span class="ipa">' + (item.ipa ? "/" + escapeHtml(item.ipa) + "/" : "") + "</span></span>" +
           '<span class="rq-actions">' +
           '<button class="btn ghost" data-rq-reveal>显示答案</button>' +
@@ -2403,31 +2570,33 @@
         dueEl.appendChild(row);
       });
 
-      const outputWords = batch.slice(0, 5).map(([word]) => word);
+      const outputWords = batch.slice(0, 5).map(([word, item]) => item.word || word);
       outputEl.hidden = outputWords.length === 0;
       outputWordsEl.textContent = outputWords.join(", ");
+      renderOtherReviews();
     }
 
     joinButton.addEventListener("click", () => {
       reviewState = buildReviewState();
       saveReview(reviewState);
       renderReview();
-      toast("已加入：Day 3 / 7 / 14 各复习一次");
+      toast("已加入：Day 3 / 7 / 14 到期；可导出日历提醒");
     });
 
+    if (icsButton) {
+      icsButton.addEventListener("click", () => downloadReviewICS(reviewState));
+    }
+
     resetButton.addEventListener("click", () => {
-      if (!window.confirm("清空复习计划？到期记录会删除。")) return;
+      if (!window.confirm("清空本课复习计划？到期记录会删除。")) return;
       try {
         localStorage.removeItem(REVIEW_KEY);
       } catch (error) {
         /* ignore */
       }
-      if (typeof window.name === "string" && window.name.startsWith(REVIEW_WINDOW_PREFIX)) {
-        window.name = "";
-      }
       reviewState = null;
       renderReview();
-      toast("复习计划已清空");
+      toast("本课复习计划已清空");
     });
 
     document.getElementById("rq-copy").addEventListener("click", async () => {

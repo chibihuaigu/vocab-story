@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased — 2026-12-07
+## Unreleased — 2026-12-09
 
-- Retrieval coverage: every target must appear in at least one cloze/recall/output/correction task; phrase targets cannot hide only inside a longer target phrase.
+- Retrieval coverage: every target must appear in at least one cloze/recall/output task; correction/model answers do not count; phrase targets cannot hide only inside a longer target phrase.
 - `check_coverage.py --require-practice`: new gate and reports; test fixtures updated to pass it.
 - Output tasks: checkable rubric (5 words, 3–5 connected sentences, collocations/tense/spelling) and an optional “copy for AI feedback” prompt.
 - Spaced review: review log with real Day 3/7/14 dates in the session card; HTML example adds a localStorage review queue (batches of 5, recall + output).
@@ -13,8 +13,10 @@
 - `references/review.md`: independent semantic review gate (fresh context) before build; `--verify` remains structural only. Target cards stay curated; every body word is clickable by default. Non-target words query Youdao's JSONP suggest endpoint for Chinese definitions (cached locally), with a clear failure state and a 有道详情 link; target cards add a 有道词典 button. No bulk background prewriting; pill translation switch added.
 - HTML example: dead “联网查更多” button replaced by “复制词卡”; output tasks get live word/sentence counts.
 - HTML example: target words use a full-word highlight instead of a misaligned bottom stripe; each group gets a 关/逐段/逐句 bilingual switch (paragraph-aligned or sentence-aligned Chinese, hidden by default); touch hint added for clickable background words.
+- Current example: `tests/real/current-daily-10.md` regenerated with the current prompt (5-column B input row, strict practice gate, review log, HTML build).
+- Release hardening: strict retrieval gate (cloze/recall answers + output list only), POS-aware morphology + irregulars, rendered micro-context, missing-target/missing-cloze validation, optional IPA, per-session review queue + .ics, XSS escaping, and real-session HTML build tests.
 - Word-list commonness check: goal-aware A/B/C/D verdicts (common / narrow / not recommended / unconfirmed); C/D pause for confirmation, B gets a note and a common alternative; template, prompts, review, and HTML input table updated.
-- Tests: 21/21.
+- Tests: 24/24.
 - Deterministic pipeline benchmark (health 35): median **18 ms** for coverage + build + verify; one-shot content write measured **113.75 s** (81.3 s TTFT, 32.2 s streaming).
 
 ## v1.0.0 — 2026-12-06

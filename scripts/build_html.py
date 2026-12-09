@@ -13,6 +13,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import re
@@ -149,7 +150,7 @@ def task_sections(block: str) -> dict[str, str]:
 
 
 def split_groups(text: str) -> list[dict[str, Any]]:
-    matches = list(re.finditer(r"(?m)^##\s*第\s*(\d+)\s*组[：:]\s*(.+?)\s*$", text))
+    matches = list(re.finditer(r"(?m)^##\s*第\s*(\d+)\s*(?:组|集)[：:]\s*(.+?)\s*$", text))
     groups: list[dict[str, Any]] = []
     for index, match in enumerate(matches):
         start = match.end()
@@ -165,9 +166,10 @@ def split_groups(text: str) -> list[dict[str, Any]]:
 
 
 def parse_group(number: int, title: str, content: str) -> dict[str, Any]:
-    body = block_between(content, "**正文：**", ["\n---", "**中文翻译：**", "**覆盖表：**", "**学习任务：**"])
-    translation = block_between(content, "**中文翻译：**", ["**覆盖表：**", "**学习任务：**"])
-    coverage_block = block_between(content, "**覆盖表：**", ["**学习任务：**", "**答案：**", "**复习建议：**"])
+    body = block_between(content, "**正文：**", ["\n---", "**中文翻译：**", "**微型语境：**", "**覆盖表：**", "**学习任务：**"])
+    translation = block_between(content, "**中文翻译：**", ["**微型语境：**", "**覆盖表：**", "**学习任务：**"])
+    micro = block_between(content, "**微型语境：**", ["**覆盖表：**", "**学习任务：**", "**答案：**", "**复习建议：**"])
+    coverage_block = block_between(content, "**覆盖表：**", ["**跨集复现：**", "**学习任务：**", "**答案：**", "**复习建议：**"])
     tasks_block = block_between(content, "**学习任务：**", ["**答案：**", "**复习建议：**"])
     answers_block = block_between(content, "**答案：**", ["**复习建议：**", "**复习记录：**"])
     review_block = block_between(content, "**复习建议：**", ["**复习记录：**"])
@@ -181,6 +183,7 @@ def parse_group(number: int, title: str, content: str) -> dict[str, Any]:
         "title": title,
         "body": [p.strip() for p in re.split(r"\n\s*\n", body) if p.strip()],
         "translation": [p.strip() for p in re.split(r"\n\s*\n", translation) if p.strip()],
+        "micro": micro.strip(),
         "coverage": coverage_rows,
         "tasks": parse_tasks(tasks_block, answers_block),
         "review": review_text(review_block),
@@ -208,7 +211,11 @@ def parse_tasks(tasks_block: str, answers_block: str) -> dict[str, Any]:
             break
         if line.strip():
             prompt_lines.append(line.strip())
+    bank_match = re.search(r"(?m)^\*\*词库：\*\*\s*(.+)$", tasks_block) or re.search(
+        r"(?m)^词库：\s*(.+)$", tasks_block
+    )
     return {
+        "cloze_bank": bank_match.group(1).strip() if bank_match else "",
         "cloze": [
             {"n": item["n"], "text": item["text"], "answer": cloze_answers.get(item["n"], "")}
             for item in cloze
@@ -309,7 +316,7 @@ def render_table(rows: list[list[str]], header: bool = True) -> str:
     return "".join(out)
 
 
-def render_cloze(tasks: list[dict[str, Any]], group_number: int) -> str:
+def render_cloze(tasks: list[dict[str, Any]], group_number: int, bank: str = "") -> str:
     if not tasks:
         return ""
     items = []
@@ -326,6 +333,7 @@ def render_cloze(tasks: list[dict[str, Any]], group_number: int) -> str:
     return f"""
         <div class="task cloze" data-cloze>
           <h4>1. 完形填空（{len(tasks)} 题）</h4>
+          {f'<p class="cloze-bank">词库：{esc(bank)}</p>' if bank else ''}
           <ol>{''.join(items)}</ol>
           <div class="cloze-actions">
             <button class="btn primary" data-check>检查这 {len(tasks)} 题</button>
@@ -366,7 +374,7 @@ def render_output(tasks: dict[str, Any], group_number: int) -> str:
         <div class="task">
           <h4>3. 输出（1 题）</h4>
           <p>{esc(prompt)} <strong>{esc(", ".join(words))}</strong></p>
-          <textarea id="output-{group_number}" data-targets="{'|'.join(keys)}" placeholder="Write here..."></textarea>
+          <textarea id="output-{group_number}" data-targets="{esc('|'.join(keys))}" placeholder="Write here..."></textarea>
           <div class="output-stats" data-output-stats>0 句 · 已用 0/{len(words)} 个目标词</div>
           <div class="cloze-actions">
             <button class="btn" data-copy="output-{group_number}">复制我的句子</button>
@@ -395,6 +403,31 @@ def render_correction(tasks: list[dict[str, Any]]) -> str:
         </div>"""
 
 
+def render_micro_context(block: str, keys: list[str], forms: dict[str, str], warnings: list[str]) -> str:
+    if not block.strip():
+        return ""
+    lines = [line.strip() for line in block.splitlines() if line.strip()]
+    out: list[str] = []
+    in_list = False
+    for line in lines:
+        if line.startswith("- "):
+            if not in_list:
+                out.append("<ul>")
+                in_list = True
+            out.append(f"<li>{render_story_paragraph(line[2:].strip(), keys, forms, warnings)}</li>")
+        else:
+            if in_list:
+                out.append("</ul>")
+                in_list = False
+            out.append(f"<p>{render_story_paragraph(line, keys, forms, warnings)}</p>")
+    if in_list:
+        out.append("</ul>")
+    return (
+        '<details class="panel micro-context" open><summary>微型语境</summary>'
+        '<div class="story micro-body">' + "".join(out) + "</div></details>"
+    )
+
+
 def render_group(group: dict[str, Any], keys: list[str], forms: dict[str, str], warnings: list[str], has_background: bool = False) -> str:
     number = group["number"]
     story_id = f"story-{number}"
@@ -406,11 +439,12 @@ def render_group(group: dict[str, Any], keys: list[str], forms: dict[str, str], 
     coverage = render_table([["单词", "使用形式", "所在句/段", "语境义", "形式调整"]] + group["coverage"])
     tasks = group["tasks"]
     task_html = (
-        render_cloze(tasks["cloze"], number)
+        render_cloze(tasks["cloze"], number, tasks.get("cloze_bank", ""))
         + render_recall(tasks["recall"])
         + render_output(tasks, number)
         + render_correction(tasks["correction"])
     )
+    micro_html = render_micro_context(group.get("micro", ""), keys, forms, warnings)
     review = group["review"]
     mode_switch = f"""
         <div class="segmented mode-switch" role="group" aria-label="中文对照方式">
@@ -441,6 +475,8 @@ def render_group(group: dict[str, Any], keys: list[str], forms: dict[str, str], 
         {paragraphs}
       </article>
 
+      {micro_html}
+
       <div class="translation" id="translation-{number}" hidden>
         {translation}
       </div>
@@ -458,7 +494,7 @@ def render_group(group: dict[str, Any], keys: list[str], forms: dict[str, str], 
     </section>"""
 
 
-def render_review_queue(target_count: int) -> str:
+def render_review_queue(target_count: int, row_count: int | None = None) -> str:
     return f"""
     <section class="review-queue" id="review-queue" aria-labelledby="rq-title">
       <div class="rq-head">
@@ -466,10 +502,15 @@ def render_review_queue(target_count: int) -> str:
           <p class="eyebrow">SPACED REVIEW</p>
           <h2 id="rq-title">复习队列</h2>
         </div>
-        <button class="btn primary" id="rq-join">加入复习计划</button>
+        <div class="rq-head-actions">
+          <button class="btn primary" id="rq-join">加入复习计划</button>
+          <button class="btn ghost" id="rq-ics" hidden>导出日历</button>
+        </div>
       </div>
-      <p class="rq-status" id="rq-status">还没有加入。加入后按 Day 3 / 7 / 14 提醒你回来复习这 {target_count} 个词。</p>
+      <p class="rq-status" id="rq-status">还没有加入。加入后按 Day 3 / 7 / 14 复习这 {target_count} 个词；到期词会显示在这里，可导出日历提醒。</p>
+      {f'<p class="rq-note">一词多义：单词总表按 {row_count} 个义项列出；复习队列按 {target_count} 个词去重。</p>' if row_count and row_count != target_count else ''}
       <div class="rq-due" id="rq-due"></div>
+      <div class="rq-other" id="rq-other" hidden></div>
       <div class="rq-output" id="rq-output" hidden>
         <h3>输出复习</h3>
         <p class="rq-status">用今天到期的词写 2–3 句：<strong id="rq-output-words"></strong></p>
@@ -485,15 +526,19 @@ def render_review_queue(target_count: int) -> str:
     </section>"""
 
 
-def render_wordlist(word_rows: list[dict[str, str]], group_of: dict[str, str]) -> str:
+def render_wordlist(
+    word_rows: list[dict[str, str]],
+    group_of: dict[str, str],
+    row_aliases: list[str] | None = None,
+) -> str:
     rows = []
-    for row in word_rows:
+    aliases = row_aliases or [cc.normalize(row.get("单词", "")) for row in word_rows]
+    for row, key in zip(word_rows, aliases):
         word = row.get("单词", "").strip()
-        key = cc.normalize(word)
         group = group_of.get(key, "—")
         rows.append(
             "<tr>"
-            f'<td><button class="w" data-w="{esc(key)}">{esc(word)}</button></td>'
+            f'<td><button class="w" data-w="{esc(key)}" data-base="{esc(cc.normalize(word))}">{esc(word)}</button></td>'
             f"<td>{esc(row.get('词性', ''))}</td>"
             f"<td>{esc(row.get('语境义', ''))}</td>"
             f"<td>{esc(group)}</td>"
@@ -553,12 +598,17 @@ def render_header(meta: dict[str, Any], target_count: int, group_count: int, has
 
 
 def parse_session(text: str) -> dict[str, Any]:
+    groups = split_groups(text)
     title_match = re.search(r"(?m)^#\s+(.+)$", text)
-    title = title_match.group(1).strip() if title_match else "词文串学"
+    if title_match:
+        title = title_match.group(1).strip()
+    elif groups:
+        title = groups[0]["title"]
+    else:
+        title = "词文串学"
     title = re.sub(r"^词文串学\s*[·:：]\s*", "", title)
     subtitle = re.sub(r"\s*\d+\s*词\s*$", "", title).strip() or title
     word_rows = parse_table_rows(section_after(text, "## 单词总表"))
-    groups = split_groups(text)
     input_rows = parse_table_rows(section_after(text, "## 输入检查"))
     plan_rows = parse_table_rows(section_after(text, "## 学习计划"))
     self_rows = []
@@ -640,7 +690,7 @@ def build_phonetics(raw: dict[str, Any]) -> dict[str, str]:
     return out
 
 
-def build(session_path: Path, out_path: Path, ipa_path: str | None, glossary_path: str | None, title: str | None, level: str) -> dict[str, Any]:
+def build(session_path: Path, out_path: Path, ipa_path: str | None, glossary_path: str | None, title: str | None, level: str, require_ipa: bool = False) -> dict[str, Any]:
     text = session_path.read_text(encoding="utf-8")
     data = parse_session(text)
     word_rows = data["word_rows"]
@@ -648,9 +698,19 @@ def build(session_path: Path, out_path: Path, ipa_path: str | None, glossary_pat
         raise ValueError("no word list table found (## 单词总表)")
     groups = data["groups"]
     if not groups:
-        raise ValueError("no groups found (## 第 N 组：...)")
+        raise ValueError("no groups found (## 第 N 组/集：...)")
 
     keys = target_keys(word_rows)
+    seen_rows: set[tuple[str, ...]] = set()
+    duplicate_word_rows: list[str] = []
+    for row in word_rows:
+        signature = tuple(
+            row.get(column, "").strip()
+            for column in ("单词", "词性", "语境义", "常见搭配", "故事中的例句")
+        )
+        if signature in seen_rows:
+            duplicate_word_rows.append(row.get("单词", "").strip())
+        seen_rows.add(signature)
     forms = form_map(groups)
     warnings: list[str] = []
     group_of: dict[str, str] = {}
@@ -662,8 +722,27 @@ def build(session_path: Path, out_path: Path, ipa_path: str | None, glossary_pat
                     group_of[key] = f"第 {group['number']} 组"
 
     glossary = build_glossary(word_rows, group_of)
+    row_aliases: list[str] = []
+    for index, row in enumerate(word_rows, start=1):
+        word = row.get("单词", "").strip()
+        key = cc.normalize(word)
+        alias = f"{key}#{index}" if key else f"row#{index}"
+        row_aliases.append(alias)
+        if key in glossary and alias not in glossary:
+            base = glossary[key]
+            glossary[alias] = {
+                "pos": row.get("词性", "").strip() or base["pos"],
+                "sense": row.get("语境义", "").strip() or base["sense"],
+                "collocation": row.get("常见搭配", "").strip() or base["collocation"],
+                "example": row.get("故事中的例句", "").strip() or base["example"],
+                "group": base["group"],
+            }
     full_glossary = build_full_glossary(load_json_map(glossary_path), set(keys))
     phonetics = build_phonetics(load_json_map(ipa_path))
+    for row, alias in zip(word_rows, row_aliases):
+        key = cc.normalize(row.get("单词", ""))
+        if key in phonetics:
+            phonetics[alias] = phonetics[key]
 
     groups_html = "".join(render_group(group, keys, forms, warnings, bool(full_glossary)) for group in groups)
     input_rows = data["input_rows"]
@@ -695,13 +774,13 @@ def build(session_path: Path, out_path: Path, ipa_path: str | None, glossary_pat
         for row in data["plan_rows"]
     ]) if data["plan_rows"] else ""
     self_html = "<ul>" + "".join(f"<li>{esc(item)}</li>" for item in data["self_rows"]) + "</ul>" if data["self_rows"] else ""
-    wordlist_html = render_wordlist(word_rows, group_of)
+    wordlist_html = render_wordlist(word_rows, group_of, row_aliases)
 
     main = (
         render_panel("输入检查", input_html)
         + render_panel("学习计划", plan_html)
         + groups_html
-        + render_review_queue(len(word_rows))
+        + render_review_queue(len(keys), len(word_rows))
         + wordlist_html
         + render_panel("质量自检", self_html)
     )
@@ -711,7 +790,7 @@ def build(session_path: Path, out_path: Path, ipa_path: str | None, glossary_pat
         "subtitle": re.sub(r"\s*\d+\s*词\s*$", "", title or data["title"]).strip() or (title or data["title"]),
         "level": level,
     }
-    header = render_header(meta, len(word_rows), len(groups), bool(full_glossary))
+    header = render_header(meta, len(keys), len(groups), bool(full_glossary))
     footer = (
         f"{esc(meta['title'])} · {len(word_rows)} 个目标词 · 逐段/逐句中文 + 完形 + 输出自查 + 复习队列。"
         "目标词有本课精讲卡；其他词点开查有道词典中文释义（只把单词发给有道）；点“有道详情”会打开新标签。"
@@ -734,11 +813,19 @@ def build(session_path: Path, out_path: Path, ipa_path: str | None, glossary_pat
 
     template = TEMPLATE.read_text(encoding="utf-8")
     def json_for_script(value: Any) -> str:
-        return json.dumps(value, ensure_ascii=False).replace("</", "<\\/")
+        return (
+            json.dumps(value, ensure_ascii=False)
+            .replace("<", "\\u003c")
+            .replace(">", "\\u003e")
+            .replace("&", "\\u0026")
+        )
 
+    session_id = hashlib.sha1(text.encode("utf-8")).hexdigest()[:10]
     payload = {
         "{{WRAP}}": wrap,
         "__PAGE_TITLE__": esc(f"{meta['title']} · 词文串学"),
+        "__SESSION_ID__": json_for_script(session_id),
+        "__TARGET_COUNT__": json_for_script(len(keys)),
         "__GLOSSARY__": json_for_script(glossary),
         "__FULL_GLOSSARY__": json_for_script(full_glossary),
         "__PHONETICS__": json_for_script(phonetics),
@@ -751,17 +838,47 @@ def build(session_path: Path, out_path: Path, ipa_path: str | None, glossary_pat
     total_cloze = sum(len(group["tasks"]["cloze"]) for group in groups)
     groups_with_translation = sum(1 for group in groups if group["translation"])
     groups_with_output = sum(1 for group in groups if group["tasks"]["output_words"])
-    story_keys = set(re.findall(r'data-w="([^"]+)"', groups_html))
+    story_keys = {html.unescape(value) for value in re.findall(r'data-w="([^"]+)"', groups_html)}
+    micro_blocks = re.findall(
+        r'<details class="panel micro-context".*?</details>', groups_html, re.S
+    )
+    micro_keys = {
+        html.unescape(key)
+        for block in micro_blocks
+        for key in re.findall(r'data-w="([^"]+)"', block)
+    }
+    missing_story = sorted(set(keys) - story_keys)
+    missing_targets = sorted(set(keys) - story_keys - micro_keys)
+    cloze_missing = [
+        f"group {group['number']} item {item['n']}"
+        for group in groups
+        for item in group["tasks"]["cloze"]
+        if not item.get("answer", "").strip()
+    ]
+    multi_blank = [
+        f"group {group['number']} item {item['n']}"
+        for group in groups
+        for item in group["tasks"]["cloze"]
+        if len(re.findall(r"_{3,}", item.get("text", ""))) > 1
+    ]
     placeholders = [
-        marker for marker in ("{{WRAP}}", "__PAGE_TITLE__", "__GLOSSARY__", "__FULL_GLOSSARY__", "__PHONETICS__")
+        marker for marker in ("{{WRAP}}", "__PAGE_TITLE__", "__SESSION_ID__", "__TARGET_COUNT__", "__GLOSSARY__", "__FULL_GLOSSARY__", "__PHONETICS__")
         if marker in html_out
     ]
-    ipa_missing = [key for key in keys if key not in phonetics] if ipa_path else []
+    ipa_missing = (
+        [key for key in keys if key not in phonetics]
+        if ipa_path
+        else (list(keys) if require_ipa else [])
+    )
     checks = {
         "groups": len(groups),
-        "targets": len(word_rows),
+        "targets": len(keys),
+        "target_rows": len(word_rows),
+        "duplicate_word_rows": duplicate_word_rows,
         "story_targets": len(story_keys),
-        "missing_story_targets": sorted(set(keys) - story_keys),
+        "missing_story_targets": missing_story,
+        "micro_targets": sorted(micro_keys),
+        "missing_targets": missing_targets,
         "wordlist_rows": wordlist_html.count('<button class="w"'),
         "cloze_inputs": groups_html.count('data-answer="'),
         "mode_switches": groups_html.count('class="segmented mode-switch"'),
@@ -769,6 +886,9 @@ def build(session_path: Path, out_path: Path, ipa_path: str | None, glossary_pat
         "review_queue": 'id="review-queue"' in html_out,
         "ipa_targets": (len(keys) - len(ipa_missing)) if ipa_path else 0,
         "ipa_missing": ipa_missing,
+        "ipa_required": require_ipa,
+        "cloze_missing_answers": cloze_missing,
+        "multi_blank_cloze": multi_blank,
         "placeholders_left": placeholders,
         "bytes": len(html_out.encode("utf-8")),
     }
@@ -777,8 +897,16 @@ def build(session_path: Path, out_path: Path, ipa_path: str | None, glossary_pat
         errors.append("unresolved bold targets: " + ", ".join(warnings))
     if checks["wordlist_rows"] != len(word_rows):
         errors.append("wordlist row count mismatch")
+    if duplicate_word_rows:
+        errors.append("duplicate word rows: " + ", ".join(duplicate_word_rows))
     if checks["cloze_inputs"] != total_cloze or total_cloze == 0:
         errors.append("cloze input count mismatch")
+    if cloze_missing:
+        errors.append("cloze answers missing: " + ", ".join(cloze_missing))
+    if multi_blank:
+        errors.append("cloze items with multiple blanks: " + ", ".join(multi_blank))
+    if missing_targets:
+        errors.append("targets not in story or micro-context: " + ", ".join(missing_targets))
     if groups_with_translation != len(groups):
         errors.append("some groups have no Chinese translation")
     if checks["mode_switches"] != groups_with_translation:
@@ -791,14 +919,17 @@ def build(session_path: Path, out_path: Path, ipa_path: str | None, glossary_pat
         errors.append("review queue missing")
     if placeholders:
         errors.append("template placeholders left")
-    if ipa_missing:
+    if require_ipa and not ipa_path:
+        errors.append("--require-ipa requires --ipa")
+    if ipa_missing and require_ipa:
         errors.append("target IPA missing: " + ", ".join(ipa_missing))
     checks["errors"] = errors
     checks["ok"] = not errors
 
     return {
         "out": str(out_path),
-        "targets": len(word_rows),
+        "targets": len(keys),
+        "target_rows": len(word_rows),
         "groups": len(groups),
         "background": len(full_glossary),
         "ipa": len(phonetics),
@@ -816,11 +947,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--glossary", help="optional background glossary JSON")
     parser.add_argument("--title", help="override page title")
     parser.add_argument("--level", default="B1–B2", help="level label")
+    parser.add_argument("--require-ipa", action="store_true", help="fail when a target has no IPA entry")
     parser.add_argument("--verify", action="store_true", help="exit non-zero when structural checks fail")
     args = parser.parse_args(argv)
 
     try:
-        result = build(Path(args.session), Path(args.out), args.ipa, args.glossary, args.title, args.level)
+        result = build(Path(args.session), Path(args.out), args.ipa, args.glossary, args.title, args.level, args.require_ipa)
     except Exception as exc:  # noqa: BLE001
         print(f"BUILD FAILED: {exc}", file=sys.stderr)
         return 1

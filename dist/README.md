@@ -1,6 +1,6 @@
 # dist
 
-`vocab-story.zip` 是给手机端 / 豆包上传用的打包文件。**`SKILL.md` 必须在 zip 根目录**，不能套一层 `vocab-story/`。
+`vocab-story.zip` 是给手机端 / 豆包上传用的**本地构建产物**，不随 git 提交，也可能落后于 `main`。上传前请从当前代码重新构建。**`SKILL.md` 必须在 zip 根目录**，不能套一层 `vocab-story/`。
 
 重建：
 

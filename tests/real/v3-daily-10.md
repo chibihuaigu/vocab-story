@@ -1,3 +1,9 @@
+## 输入检查
+
+| 原词 | 判定 | 问题/依据 | 建议 | 是否采用 |
+|---|---|---|---|---|
+| overdue | B 可用但偏窄 | 中频，账单/借还场景，B2 左右 | 保留，注明场景（更常用：late） | 是 |
+
 ## 第 1 组：The Overdue Book
 
 **正文：**
@@ -41,6 +47,8 @@ Later, she found the **receipt** at the bottom of a bag. She wrote the date on t
 
 ### 1. 完形填空（5 题）
 
+**词库：** commute, groceries, receipt, laundry, neighbor, borrow, overdue, cozy, stain, leftover
+
 从下面的句子中填入一个目标词（必要时可作最小形式变化）：
 
 1. Lena's ______ home took forty minutes.
@@ -49,13 +57,14 @@ Later, she found the **receipt** at the bottom of a bag. She wrote the date on t
 4. While the machine ran, she made a ______ corner on the sofa with a blanket.
 5. Later, she found the ______ at the bottom of a bag.
 
-### 2. 回忆（3 题）
+### 2. 回忆（4 题）
 
 根据语境写出英文单词：
 
 1. 上下班路上花的那段时间（名词）：______
 2. 向别人临时借东西，之后要还（动词）：______
 3. 衣服上留下的深色脏印（名词）：______
+4. 住在你附近的人（名词）：______
 
 ### 3. 输出（1 题）
 
@@ -76,14 +85,14 @@ Later, she found the **receipt** at the bottom of a bag. She wrote the date on t
 **答案：**
 
 - 完形：1. commute 2. laundry 3. overdue 4. cozy 5. receipt
-- 回忆：1. commute 2. borrow 3. stain
+- 回忆：1. commute 2. borrow 3. stain 4. neighbor
 - 输出：Model answer（不是唯一答案）：
   My commute to work takes about thirty minutes. After work, I bought groceries and did the laundry. Then I made a cozy corner on the sofa and ate leftover soup. It was a simple evening, but I felt happy.
   - Checklist：词义是否贴合语境；搭配是否自然（do the laundry、buy groceries）；时态是否一致；拼写是否正确。
 - 改错：
   1. I need to borrow a book from my neighbor.（borrow 的搭配是 borrow something from someone）
   2. The laundry is still waiting by the washing machine.（laundry 作“待洗衣物”讲时不可数，谓语用单数）
-  3. My book is two weeks overdue.（时间长度放在 overdue 前）
+  3. My book is two weeks overdue. / My book is overdue by two weeks.（时间长度可放 overdue 前，或用 by；两种都自然）
 
 **复习建议：**
 
@@ -92,6 +101,14 @@ Later, she found the **receipt** at the bottom of a bag. She wrote the date on t
 - Day 7：输出题 + 改错。
 - Day 14：混合复习；把 `commute / cozy / overdue` 编进新一集。
 - 可选：把本组词做成 Anki 卡（word, reading, meaning, sentence, collocation）。
+
+**复习记录：**
+
+| Day | 日期 | 任务 | 完成 |
+|---|---|---|---|
+| Day 3 | 2026-12-08 | 回忆题 | ☐ |
+| Day 7 | 2026-12-12 | 输出 + 改错 | ☐ |
+| Day 14 | 2026-12-19 | 混合复习 | ☐ |
 
 ## 单词总表
 
@@ -116,8 +133,10 @@ Later, she found the **receipt** at the bottom of a bag. She wrote the date on t
 
 - 覆盖率：100%（10/10）
 - 目标词密度：5.45%
+- 常用度：A 9 个 / B 1 个（`overdue`，见输入检查）
+- 输入检查：1 项 B
 - 结构：完整
-- 脚本：已运行（check_coverage.py 通过：覆盖率 100%，密度 5.45%）
+- 脚本：生成时未实际运行；事后独立复核 `check_coverage.py --require-practice` 通过（10/10，5.45%）；见 `tests/real/README.md`。
 - 备注：B1；美式英语；故事 220 词，目标词出现 12 次。
 
 ## 下一步

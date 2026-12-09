@@ -1,0 +1,2778 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily 10 · 日常 10 词 · 词文串学</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --paper: #f7f2e8;
+    --paper-2: #fffdf8;
+    --ink: #25221d;
+    --muted: #746c60;
+    --line: #ded3c2;
+    --accent: #0e6b5c;
+    --accent-soft: #dcece6;
+    --highlight: #f4d27a;
+    --highlight-soft: #fbf0cd;
+    --good: #0e6b5c;
+    --bad: #b33a2f;
+    --story-size: 18px;
+    --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Songti SC", "Noto Serif CJK SC", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 18% 0%, rgba(255,255,255,.75), transparent 38%),
+      radial-gradient(circle at 85% 100%, rgba(14,107,92,.06), transparent 45%);
+  }
+  .wrap { position: relative; max-width: 860px; margin: 0 auto; padding: 48px 24px 80px; }
+  .top { border-top: 6px solid var(--ink); padding-top: 24px; margin-bottom: 42px; }
+  .eyebrow { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+  h1 { font-family: var(--serif); font-size: clamp(2.3rem, 6vw, 3.6rem); line-height: 1.05; margin: 10px 0 12px; letter-spacing: -.02em; }
+  .lede { font-size: 15px; color: var(--muted); max-width: 46em; margin: 0 0 20px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+  .pill { border: 1px solid var(--line); background: var(--paper-2); padding: 4px 10px; border-radius: 999px; }
+  .progress-wrap { margin: 18px 0 0; }
+  .progress-line { height: 4px; background: var(--line); border-radius: 999px; overflow: hidden; }
+  .progress-line span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s ease; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .btn {
+    border: 1px solid var(--line);
+    background: var(--paper-2);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--ink);
+    cursor: pointer;
+    transition: .15s ease;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: var(--ink); color: var(--paper-2); border-color: var(--ink); }
+  .btn.primary:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.ghost { background: transparent; }
+  .btn:focus-visible, .w:focus-visible, summary:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .group { margin: 56px 0 0; padding-top: 28px; border-top: 1px solid var(--line); }
+  .group-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .group-num { font-family: var(--serif); font-size: 13px; color: var(--accent); letter-spacing: .12em; }
+  .group h2 { font-family: var(--serif); font-size: 1.8rem; margin: 0; letter-spacing: -.01em; }
+  .group-sub { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
+  .story { font-family: var(--serif); font-size: var(--story-size); line-height: 1.95; margin: 24px 0 18px; }
+  .story p { margin: 0 0 1.25em; }
+  .story .w {
+    display: inline;
+    border: 0;
+    padding: 0 1px;
+    background: transparent;
+    font: inherit;
+    line-height: inherit;
+    color: inherit;
+    border-radius: 2px;
+    cursor: pointer;
+  }
+  .story .w.target { background: linear-gradient(transparent 64%, var(--highlight) 64%); }
+  .story .w.non-target { border-bottom: 0; }
+  .story .w:hover { background: var(--highlight-soft); }
+  .story .w.target:hover { background: var(--highlight); }
+  .story .w.non-target:hover { background: var(--accent-soft); border-bottom: 0; }
+  .story .w.seen { background: linear-gradient(transparent 64%, var(--accent-soft) 64%); }
+  .story .w.looked { border-bottom: 1px solid var(--accent); }
+  .group-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 16px; }
+  .translation {
+    background: var(--paper-2);
+    border-left: 3px solid var(--accent);
+    padding: 16px 18px;
+    margin: 0 0 18px;
+    font-size: 14px;
+    color: #4b453b;
+  }
+  .translation p { margin: 0 0 .8em; }
+  .translation p:last-child { margin-bottom: 0; }
+  details.panel {
+    border: 1px solid var(--line);
+    background: var(--paper-2);
+    border-radius: 10px;
+    padding: 0 14px;
+    margin: 12px 0;
+  }
+  details.panel > summary {
+    cursor: pointer;
+    padding: 12px 0;
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 600;
+    list-style: none;
+  }
+  details.panel > summary::-webkit-details-marker { display: none; }
+  details.panel > summary::before { content: "+"; display: inline-block; width: 1.2em; color: var(--accent); }
+  details.panel[open] > summary::before { content: "−"; }
+  .table-wrap { overflow-x: auto; padding-bottom: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
+  td:first-child { white-space: nowrap; }
+  .tasks { margin-top: 22px; }
+  .tasks h3 { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 22px 0 10px; }
+  .task { background: var(--paper-2); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 10px 0; }
+  .task h4 { margin: 0 0 8px; font-size: 14px; }
+  .cloze ol { margin: 0; padding-left: 1.3em; }
+  .cloze li { margin: 8px 0; font-size: 14px; }
+  input[type="text"] {
+    border: 0;
+    border-bottom: 1.5px solid var(--line);
+    background: transparent;
+    font: inherit;
+    font-size: 14px;
+    padding: 2px 4px;
+    min-width: 8em;
+    color: var(--ink);
+  }
+  input[type="text"]:focus { outline: none; border-color: var(--accent); }
+  input[data-answer*=" "] { min-width: 15em; }
+  input.good { border-color: var(--good); background: #e8f4ee; }
+  input.bad { border-color: var(--bad); background: #fbe9e6; }
+  .cloze-actions { display: flex; gap: 10px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  .cloze-result { font-size: 13px; color: var(--muted); }
+  .recall ol, .correction ol { margin: 0; padding-left: 1.3em; font-size: 14px; }
+  .recall li, .correction li { margin: 8px 0; }
+  .answers { margin: 10px 0 0; border-top: 1px dashed var(--line); padding-top: 8px; }
+  .answers summary { cursor: pointer; color: var(--accent); font-size: 12.5px; font-weight: 600; list-style: none; }
+  .answers summary::-webkit-details-marker { display: none; }
+  .answers summary::before { content: "→ "; }
+  .answers p, .answers li { font-size: 13px; color: #4b453b; }
+  textarea {
+    width: 100%;
+    min-height: 92px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper);
+    padding: 10px;
+    font: inherit;
+    font-size: 14px;
+    resize: vertical;
+    color: var(--ink);
+  }
+  .review { font-size: 12.5px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 12px; margin-top: 22px; }
+  .wordlist-table .w {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .wordlist-table .w:hover { color: var(--ink); }
+  .card {
+    position: fixed;
+    right: 24px;
+    top: 24px;
+    width: 360px;
+    max-height: calc(100vh - 48px);
+    overflow: auto;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(37,34,29,.18);
+    padding: 22px;
+    z-index: 50;
+  }
+  .card[hidden] { display: none; }
+  .card .close {
+    position: absolute;
+    right: 12px;
+    top: 10px;
+    border: 0;
+    background: none;
+    font-size: 22px;
+    line-height: 1;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .card .wc-top { display: flex; gap: 8px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; padding-right: 24px; }
+  .card h3 { font-family: var(--serif); font-size: 1.9rem; margin: 8px 0 6px; line-height: 1.1; }
+  .wc-sense { font-size: 17px; margin: 0 0 16px; }
+  .wc-note { font-size: 12px; color: var(--muted); margin: -8px 0 14px; }
+  .wc-row { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+  .wc-row span { display: block; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .wc-row p { margin: 0; font-size: 14px; }
+  .wc-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+  .wc-actions .btn { flex: 1; min-width: 96px; }
+  .wc-actions a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+  .backdrop { position: fixed; inset: 0; background: rgba(37,34,29,.28); z-index: 40; }
+  .backdrop[hidden] { display: none; }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translate(-50%, 12px);
+    background: var(--ink);
+    color: var(--paper-2);
+    font-size: 13px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: .2s ease;
+    z-index: 60;
+    max-width: 90vw;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .foot { margin-top: 60px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); padding-top: 16px; }
+  @media (max-width: 760px) {
+    .wrap { padding: 30px 16px 56px; }
+    .card { left: 12px; right: 12px; top: auto; bottom: 12px; width: auto; max-height: 70vh; border-radius: 18px; }
+    .story { font-size: calc(var(--story-size) - 1px); }
+    .group-tools .btn { flex: 1 1 auto; }
+  }
+  @media print {
+    .controls, .group-tools, .card, .backdrop, .toast, .cloze-actions, .btn, .foot { display: none !important; }
+    body { background: #fff; }
+    .wrap { max-width: none; padding: 0; }
+    .translation[hidden] { display: block !important; }
+    .group[data-mode="paragraph"] .translation,
+    .group[data-mode="sentence"] .translation { display: none !important; }
+    details.panel { border: 0; padding: 0; }
+    details.panel > summary { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
+  }
+
+  /* ——— Field chart direction ——— */
+  :root {
+    --chart: #E8EEE9;
+    --chart-deep: #DCE6E0;
+    --paper: #E8EEE9;
+    --paper-2: #F6F9F5;
+    --ink: #112A2E;
+    --muted: #5E7377;
+    --line: #C5D3CD;
+    --accent: #2E6F79;
+    --accent-soft: #CFE0DA;
+    --signal: #D2603A;
+    --highlight: #C9B48B;
+    --highlight-soft: #E6DCC7;
+    --good: #2E6F79;
+    --bad: #B44A3A;
+    --serif: "Charter", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Songti SC", "STSong", serif;
+    --display: "Avenir Next Condensed", "Futura", "Gill Sans", "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    --sans: "Avenir Next", "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace;
+    --story-size: 18px;
+  }
+
+  body { background: var(--chart); color: var(--ink); }
+  body::before {
+    background:
+      linear-gradient(rgba(17,42,46,.032) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(17,42,46,.032) 1px, transparent 1px),
+      radial-gradient(circle at 18% 0%, rgba(255,255,255,.55), transparent 38%);
+    background-size: 24px 24px, 24px 24px, auto;
+    opacity: .85;
+  }
+  .wrap { max-width: 1180px; padding: 38px 30px 76px; }
+
+  .top {
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 0 22px;
+    margin-bottom: 0;
+  }
+  .chart-bar {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: .16em;
+    color: var(--muted);
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 8px;
+    margin-bottom: 18px;
+  }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: .18em;
+    color: var(--signal);
+    font-weight: 500;
+  }
+  .title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 28px;
+  }
+  h1 {
+    font-family: "Songti SC", "STSong", "Charter", serif;
+    font-size: clamp(48px, 8vw, 86px);
+    font-weight: 600;
+    line-height: .98;
+    letter-spacing: .03em;
+    margin: 8px 0 10px;
+    color: var(--ink);
+  }
+  .coords {
+    font-family: var(--mono);
+    font-size: 9px;
+    line-height: 1.7;
+    letter-spacing: .1em;
+    color: var(--muted);
+    text-align: right;
+    border-left: 1px solid var(--line);
+    padding-left: 16px;
+    margin-bottom: 14px;
+    white-space: nowrap;
+  }
+  .coords span { color: var(--accent); }
+  .lede {
+    max-width: 48em;
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--muted);
+    margin: 0 0 16px;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: .08em;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 8px 0;
+    margin: 0;
+  }
+  .pill {
+    border: 0;
+    background: none;
+    border-radius: 0;
+    padding: 0 11px 0 0;
+    margin-right: 11px;
+    border-right: 1px solid var(--line);
+    font-size: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+  }
+  .meta #progress { padding-right: 11px; margin-right: 11px; border-right: 1px solid var(--line); color: var(--ink); }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { display: inline-block; width: 16px; height: 3px; vertical-align: middle; }
+  .sw-target { background: var(--highlight); }
+  .sw-bg { border-bottom: 2px dotted var(--accent); height: 0; }
+  .sw-looked { background: var(--signal); }
+  .gauge {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 14px;
+    margin-top: 14px;
+  }
+  .gauge span {
+    flex: 1;
+    height: 5px;
+    background: var(--chart-deep);
+    transition: height .2s ease, background .2s ease;
+  }
+  .gauge span.on { height: 14px; background: var(--accent); }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .btn {
+    border: 1px solid var(--line);
+    background: var(--paper-2);
+    border-radius: 2px;
+    padding: 7px 11px;
+    font-family: var(--sans);
+    font-size: 12px;
+    letter-spacing: .01em;
+    color: var(--ink);
+    transition: .15s ease;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); background: var(--paper-2); }
+  .btn.primary { background: var(--ink); color: var(--paper-2); border-color: var(--ink); }
+  .btn.primary:hover { background: var(--accent); border-color: var(--accent); color: var(--paper-2); }
+  .btn.ghost { background: transparent; }
+  .btn:focus-visible, .w:focus-visible, summary:focus-visible, input:focus-visible, textarea:focus-visible, .seg:focus-visible, .station:focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 2px;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 760px);
+    gap: 56px;
+    align-items: start;
+    margin-top: 40px;
+  }
+  .rail {
+    position: sticky;
+    top: 24px;
+    align-self: start;
+    font-family: var(--mono);
+    padding-top: 4px;
+  }
+  .rail-kicker {
+    font-size: 9px;
+    letter-spacing: .18em;
+    color: var(--signal);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 8px;
+  }
+  .rail-line {
+    position: relative;
+    border-left: 1px dashed var(--line);
+    margin-left: 4px;
+    padding: 16px 0 12px 16px;
+  }
+  .station {
+    position: relative;
+    display: block;
+    color: var(--muted);
+    text-decoration: none;
+    padding-bottom: 28px;
+  }
+  .station:last-child { padding-bottom: 0; }
+  .station-dot {
+    position: absolute;
+    left: -21px;
+    top: 3px;
+    width: 9px;
+    height: 9px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--chart);
+  }
+  .station-kicker {
+    display: block;
+    font-size: 9px;
+    letter-spacing: .1em;
+    color: var(--muted);
+  }
+  .station-name {
+    display: block;
+    font-family: var(--display);
+    font-size: 15px;
+    letter-spacing: .02em;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .station.is-active { color: var(--ink); }
+  .station.is-active .station-dot {
+    background: var(--signal);
+    border-color: var(--signal);
+    box-shadow: 0 0 0 4px rgba(210,96,58,.14);
+  }
+  .station.is-active .station-kicker { color: var(--signal); }
+  .station.is-active .station-name { color: var(--ink); }
+  .rail-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    border-top: 1px solid var(--line);
+    margin-top: 20px;
+    padding-top: 10px;
+    font-size: 9px;
+    letter-spacing: .1em;
+    color: var(--muted);
+  }
+  .rail-foot a { color: var(--accent); text-decoration: none; }
+  .rail-foot a:hover { color: var(--signal); }
+  .layout > main { min-width: 0; }
+
+  .group { margin: 0 0 64px; padding-top: 0; border-top: 0; scroll-margin-top: 24px; }
+  .group + .group { border-top: 1px solid var(--line); padding-top: 48px; }
+  .group-head {
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    gap: 18px;
+    align-items: start;
+    border-top: 2px solid var(--ink);
+    padding-top: 12px;
+    margin-bottom: 22px;
+  }
+  .group-num {
+    font-family: var(--mono);
+    font-size: 9px;
+    line-height: 1.5;
+    letter-spacing: .12em;
+    color: var(--signal);
+    white-space: nowrap;
+    padding-top: 3px;
+  }
+  .station-place {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: .14em;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .group h2 {
+    font-family: var(--display);
+    font-size: clamp(28px, 3vw, 40px);
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: .01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .group-sub {
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--muted);
+    margin: 6px 0 0;
+  }
+  .story {
+    margin: 22px 0 18px;
+    font-family: var(--serif);
+    font-size: var(--story-size);
+    line-height: 1.95;
+    color: var(--ink);
+  }
+  .story p { margin: 0 0 1.2em; }
+  .story .w.target {
+    background: linear-gradient(transparent 68%, rgba(201,180,139,.55) 68%);
+  }
+  .story .w.target:hover { background: var(--highlight); }
+  .story .w.non-target { border-bottom: 0; }
+  .story .w.non-target:hover {
+    background: rgba(46,111,121,.10);
+    border-bottom: 0;
+  }
+  .story .w.seen {
+    background: linear-gradient(transparent 68%, rgba(46,111,121,.18) 68%);
+  }
+  .story .w.looked { border-bottom: 1px solid var(--signal); }
+  .group-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 4px 0 16px; }
+  .group-tools .btn { flex: 0 0 auto; }
+  .segmented {
+    display: inline-flex;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    overflow: hidden;
+    background: var(--paper-2);
+  }
+  .seg {
+    border: 0;
+    background: transparent;
+    padding: 6px 12px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .08em;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .seg.is-active { background: var(--ink); color: var(--paper-2); }
+  .seg:hover { color: var(--accent); }
+  .seg.is-active:hover { color: var(--paper-2); }
+  .translation {
+    background: var(--paper-2);
+    border-left: 2px solid var(--accent);
+    padding: 14px 16px;
+    margin: 0 0 18px;
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: #43595C;
+  }
+  details.panel {
+    border: 1px solid var(--line);
+    background: var(--paper-2);
+    border-radius: 2px;
+    padding: 0 14px;
+    margin: 12px 0;
+  }
+  details.panel > summary {
+    padding: 11px 0;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: .01em;
+  }
+  details.panel > summary::before { content: "+"; color: var(--signal); }
+  details.panel[open] > summary::before { content: "−"; }
+  th {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: .08em;
+    color: var(--muted);
+  }
+  td { font-family: var(--sans); font-size: 12.5px; color: var(--ink); }
+  .tasks h3 {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: .14em;
+    color: var(--signal);
+    margin: 26px 0 10px;
+  }
+  .task {
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: 16px;
+    margin: 10px 0;
+  }
+  .task h4 {
+    font-family: var(--display);
+    font-size: 16px;
+    letter-spacing: .01em;
+    margin: 0 0 8px;
+    color: var(--ink);
+  }
+  .cloze li, .recall li, .correction li { font-family: var(--sans); font-size: 13.5px; color: var(--ink); }
+  input[type="text"] {
+    border-bottom: 1px solid var(--line);
+    font-family: var(--sans);
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+  input[type="text"]:focus { border-color: var(--accent); }
+  input.good { background: rgba(46,111,121,.10); border-color: var(--good); }
+  input.bad { background: rgba(180,74,58,.08); border-color: var(--bad); }
+  .cloze-actions { gap: 8px; }
+  .cloze-result {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .06em;
+    color: var(--muted);
+  }
+  .cloze-result.stamp {
+    padding: 4px 9px;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    transform: rotate(-2deg);
+  }
+  .cloze-result.stamp.bad { border-color: var(--bad); color: var(--bad); }
+  .answers summary { color: var(--accent); font-size: 12px; }
+  .answers summary::before { content: "→ "; }
+  textarea {
+    border-radius: 2px;
+    background: var(--chart);
+    border-color: var(--line);
+    font-family: var(--serif);
+    font-size: 14.5px;
+    color: var(--ink);
+  }
+  .review {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: .06em;
+    color: var(--muted);
+    border-top: 1px dashed var(--line);
+    padding-top: 12px;
+    margin-top: 22px;
+  }
+  .wordlist-table .w { font-family: var(--serif); font-size: 13.5px; }
+  .card {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    width: 380px;
+    max-height: 60vh;
+    overflow: auto;
+    background: var(--paper-2);
+    border: 1px solid var(--ink);
+    border-radius: 2px;
+    box-shadow: 8px 8px 0 rgba(17,42,46,.12);
+    padding: 0 22px 22px;
+    z-index: 50;
+  }
+  .card[hidden] { display: none; }
+  .wc-strip {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 -22px 18px;
+    padding: 9px 44px 9px 22px;
+    background: var(--muted);
+    color: var(--paper-2);
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+  .wc-strip.is-target { background: var(--accent); }
+  .card .close {
+    position: absolute;
+    right: 12px;
+    top: 6px;
+    border: 0;
+    background: none;
+    font-size: 20px;
+    line-height: 1;
+    color: var(--paper-2);
+    cursor: pointer;
+  }
+  .card .wc-top {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: .1em;
+    color: var(--muted);
+    text-transform: uppercase;
+    padding-right: 24px;
+  }
+  .card h3 {
+    font-family: var(--serif);
+    font-size: 2rem;
+    line-height: 1.05;
+    letter-spacing: -.01em;
+    margin: 8px 0 4px;
+  }
+  .wc-sense { font-family: var(--sans); font-size: 18px; margin: 0 0 6px; }
+  .wc-note { font-family: var(--sans); font-size: 11.5px; color: var(--muted); margin: 0 0 16px; }
+  .wc-row { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
+  .wc-row span {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: .12em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .wc-row p { font-family: var(--serif); font-size: 14px; line-height: 1.6; color: var(--ink); }
+  .wc-actions { gap: 8px; margin-top: 18px; }
+  .wc-actions .btn { border-radius: 2px; }
+  .backdrop { background: rgba(17,42,46,.30); }
+  .toast {
+    background: var(--ink);
+    border-radius: 2px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: .04em;
+    padding: 9px 14px;
+  }
+  .foot {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: .06em;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+    margin-top: 64px;
+    padding-top: 14px;
+  }
+
+  @media (max-width: 980px) {
+    .wrap { padding: 28px 20px 56px; }
+    .title-row { display: block; }
+    .coords { display: none; }
+    .layout { display: block; margin-top: 28px; }
+    .rail {
+      position: static;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 9px 0;
+      margin-bottom: 28px;
+    }
+    .rail-kicker { border: 0; padding: 0; }
+    .rail-line {
+      display: flex;
+      gap: 18px;
+      border: 0;
+      padding: 0;
+      margin: 0;
+    }
+    .station { display: flex; align-items: center; gap: 6px; padding: 0; }
+    .station-dot { position: static; width: 7px; height: 7px; }
+    .station-kicker { display: inline; font-size: 8.5px; }
+    .station-name { display: inline; font-size: 12px; margin: 0; }
+    .rail-foot { margin-left: auto; border: 0; padding: 0; margin-top: 0; gap: 12px; }
+    .group-head { grid-template-columns: 78px 1fr; gap: 14px; }
+    .card {
+      left: 12px;
+      right: 12px;
+      top: auto;
+      bottom: 12px;
+      width: auto;
+      max-height: 72vh;
+      box-shadow: 0 -8px 30px rgba(17,42,46,.2);
+    }
+    .story { font-size: calc(var(--story-size) - 1px); }
+  }
+
+  @media (max-width: 600px) {
+    h1 { font-size: clamp(42px, 13vw, 58px); }
+    .chart-bar span:nth-child(2) { display: none; }
+    .meta { font-size: 9px; }
+    .pill { padding-right: 7px; margin-right: 7px; }
+    .meta #progress { padding-right: 7px; margin-right: 7px; }
+    .group-head { grid-template-columns: 1fr; gap: 6px; }
+    .group-num { padding-top: 0; }
+    .group h2 { font-size: 30px; }
+    .rail { gap: 10px; overflow-x: auto; }
+    .rail-kicker { display: none; }
+    .station-kicker { display: none; }
+    .rail-foot { font-size: 8px; white-space: nowrap; }
+    .story { font-size: var(--story-size); }
+    .controls .btn { padding: 6px 9px; }
+    .legend { gap: 12px; font-size: 10.5px; }
+    .card { left: 8px; right: 8px; bottom: 8px; padding: 0 18px 18px; }
+    .wc-strip { margin: 0 -18px 16px; padding-left: 18px; }
+  }
+
+  @media print {
+    .chart-bar, .eyebrow, .coords, .legend, .gauge, .controls, .rail, .group-tools, .card, .backdrop, .toast, .cloze-actions, .btn, .foot { display: none !important; }
+    body { background: #fff; }
+    .wrap { max-width: none; padding: 0; }
+    .layout { display: block; margin: 0; }
+    .translation[hidden] { display: block !important; }
+    details.panel { border: 0; padding: 0; }
+    details.panel > summary { display: none; }
+    .group-head { border-top: 1px solid #000; }
+  }
+
+  /* ——— Clean reading direction ——— */
+  :root {
+    --bg: #FBFBF9;
+    --surface: #FFFFFF;
+    --paper: #FBFBF9;
+    --paper-2: #FFFFFF;
+    --ink: #202522;
+    --muted: #6E7571;
+    --line: #E8EAE6;
+    --accent: #2F6B5B;
+    --accent-soft: #E7F0EB;
+    --highlight: #F8EDB0;
+    --highlight-soft: #FBF5D8;
+    --highlight-strong: #F0DD92;
+    --bad: #B4544A;
+    --good: #2F6B5B;
+    --serif: "Charter", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Songti SC", "STSong", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --story-size: 19px;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.6;
+  }
+  body::before { display: none; }
+  .wrap { max-width: 768px; padding: 48px 24px 72px; }
+  .top {
+    border-top: 1px solid var(--line);
+    border-bottom: 0;
+    padding-top: 26px;
+    margin-bottom: 0;
+  }
+  .chart-bar, .coords, .legend, .gauge, .progress-wrap { display: none; }
+  .eyebrow {
+    font-family: var(--sans);
+    font-size: 11px;
+    letter-spacing: .12em;
+    color: var(--accent);
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .title-row { display: block; }
+  h1 {
+    font-family: "Songti SC", "STSong", "Charter", serif;
+    font-size: clamp(38px, 7vw, 48px);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: 0;
+    margin: 10px 0 10px;
+    color: var(--ink);
+  }
+  .lede {
+    max-width: 34em;
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--muted);
+    margin: 0 0 20px;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 12px;
+    letter-spacing: 0;
+    color: var(--muted);
+  }
+  .pill {
+    border: 0;
+    background: none;
+    border-radius: 0;
+    padding: 0;
+    margin: 0;
+    font-size: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+  }
+  .meta #progress, .meta #looked { color: var(--ink); border: 0; padding: 0; margin: 0; }
+  .progress-thin {
+    height: 2px;
+    background: var(--line);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 16px 0 0;
+  }
+  .progress-thin span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--accent);
+    transition: width .25s ease;
+  }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 18px; }
+  .btn {
+    border: 0;
+    background: none;
+    border-radius: 0;
+    padding: 2px 0;
+    font-family: var(--sans);
+    font-size: 13px;
+    letter-spacing: 0;
+    color: var(--muted);
+  }
+  .btn:hover { color: var(--accent); background: none; }
+  .btn.primary { background: none; color: var(--accent); border: 0; font-weight: 600; }
+  .btn.primary:hover { background: none; color: var(--accent); }
+  .btn.ghost { background: none; color: var(--muted); }
+  .btn:focus-visible, .w:focus-visible, summary:focus-visible, input:focus-visible, textarea:focus-visible, .seg:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .layout { display: block; margin-top: 34px; }
+  .rail { display: none; }
+  .layout > main { max-width: 720px; margin: 0 auto; }
+  .group { margin: 0 0 56px; padding-top: 0; border: 0; }
+  .group + .group { margin-top: 64px; padding-top: 0; border-top: 0; }
+  .group-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    border-top: 1px solid var(--line);
+    padding-top: 26px;
+    margin-bottom: 24px;
+  }
+  .group-num {
+    font-family: var(--sans);
+    font-size: 12px;
+    line-height: 1.4;
+    letter-spacing: 0;
+    color: var(--accent);
+    white-space: nowrap;
+    font-weight: 600;
+  }
+  .station-place { display: none; }
+  .group h2 {
+    font-family: var(--sans);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -.01em;
+    margin: 0 0 4px;
+    color: var(--ink);
+  }
+  .group-sub { font-family: var(--sans); font-size: 13px; color: var(--muted); margin: 0; }
+  .story {
+    margin: 24px 0 18px;
+    font-family: var(--serif);
+    font-size: var(--story-size);
+    line-height: 1.85;
+    color: var(--ink);
+  }
+  .story p { margin: 0 0 1.15em; }
+  .story .w { line-height: 1.2; padding: 0; }
+  .story .w.target {
+    font-weight: 400;
+    background: var(--highlight);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    line-height: 1.2;
+    padding: 0;
+    border-radius: 2px;
+  }
+  .story .w.target:hover { background: var(--highlight-strong); }
+  .story .w.non-target { border-bottom: 0; font-weight: 400; }
+  .story .w.non-target:hover { background: var(--highlight-soft); border-bottom: 0; }
+  .story .w.seen {
+    background: var(--accent-soft);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .story .w.looked { border-bottom: 0; }
+  .story .w.non-target.looked { text-decoration: underline dotted var(--accent); text-underline-offset: 3px; }
+  .zh-inline {
+    margin: -0.5em 0 1.5em;
+    padding-left: 12px;
+    border-left: 2px solid var(--accent-soft);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--muted);
+    letter-spacing: 0;
+  }
+  .story-sentences[hidden] { display: none; }
+  .story-sentences .sentence-block { margin: 0 0 1.15em; }
+  .story-sentences .sentence-block.paragraph-start { margin-top: 2.1em; }
+  .story-sentences .sentence-en { margin: 0; }
+  .story-sentences .sentence-zh {
+    margin: 0.28em 0 0;
+    padding-left: 12px;
+    border-left: 2px solid var(--accent-soft);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--muted);
+    letter-spacing: 0;
+  }
+  .mode-label {
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--muted);
+    margin-right: 2px;
+    padding-left: 6px;
+  }
+  .tap-hint {
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--muted);
+    margin-left: auto;
+  }
+  @media (max-width: 600px) {
+    .group-tools .tap-hint { flex-basis: 100%; margin-left: 0; }
+  }
+  .group-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin: 6px 0 18px; }
+  .group-tools .btn { flex: 0 0 auto; }
+  .segmented { display: inline-flex; border: 0; background: none; border-radius: 0; }
+  .seg {
+    border: 0;
+    background: none;
+    padding: 2px 0;
+    margin-right: 10px;
+    font-family: var(--sans);
+    font-size: 12px;
+    letter-spacing: 0;
+    color: var(--muted);
+  }
+  .seg.is-active {
+    background: none;
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .seg:hover { color: var(--accent); }
+  .seg.is-active:hover { color: var(--accent); }
+  .seg:disabled { opacity: .4; cursor: not-allowed; text-decoration: none; }
+  .mode-switch {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 2px;
+    gap: 2px;
+    background: var(--paper-2);
+    vertical-align: middle;
+  }
+  .mode-switch .seg {
+    margin-right: 0;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .mode-switch .seg.is-active {
+    background: var(--accent);
+    color: #fff;
+    text-decoration: none;
+  }
+  .mode-switch .seg.is-active:hover { color: #fff; }
+  .translation {
+    background: #F5F7F5;
+    border-left: 2px solid var(--accent-soft);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin: 0 0 20px;
+    font-size: 14px;
+    line-height: 1.8;
+    color: #4A514D;
+  }
+  details.panel {
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    background: none;
+    padding: 0;
+    margin: 14px 0;
+  }
+  details.panel > summary {
+    padding: 12px 0;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: 0;
+  }
+  details.panel > summary::before { content: "›"; color: var(--muted); }
+  details.panel[open] > summary::before { content: "⌄"; }
+  th {
+    font-family: var(--sans);
+    font-size: 10px;
+    letter-spacing: .06em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  td { font-family: var(--sans); font-size: 13px; color: var(--ink); }
+  .ipa-cell, .ipa-head { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .tasks h3 {
+    font-family: var(--sans);
+    font-size: 11px;
+    letter-spacing: .1em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin: 28px 0 10px;
+  }
+  .task {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px;
+    margin: 12px 0;
+  }
+  .task h4 {
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    margin: 0 0 10px;
+    color: var(--ink);
+  }
+  .cloze li, .recall li, .correction li { font-family: var(--sans); font-size: 14px; color: var(--ink); }
+  input[type="text"] {
+    border-bottom: 1px solid var(--line);
+    font-family: var(--sans);
+    font-size: 14px;
+    color: var(--ink);
+    background: transparent;
+  }
+  input[type="text"]:focus { border-color: var(--accent); }
+  input.good { background: var(--accent-soft); border-color: var(--accent); }
+  input.bad { background: #FBEDEC; border-color: var(--bad); }
+  .cloze-actions { gap: 14px; }
+  .cloze-result {
+    font-family: var(--sans);
+    font-size: 12px;
+    letter-spacing: 0;
+    color: var(--muted);
+  }
+  .cloze-result.stamp {
+    border: 0;
+    padding: 0;
+    transform: none;
+    color: var(--good);
+    font-weight: 600;
+  }
+  .cloze-result.stamp.bad { color: var(--bad); }
+  .cloze-actions .btn.primary {
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    padding: 7px 14px;
+    font-weight: 500;
+  }
+  .cloze-actions .btn.primary:hover { background: #285B4E; color: #fff; }
+  .answers { border-top: 1px dashed var(--line); }
+  .answers summary { color: var(--accent); font-size: 12px; }
+  .answers summary::before { content: "› "; }
+  textarea {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #FAFAF8;
+    font-family: var(--serif);
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .review {
+    font-family: var(--sans);
+    font-size: 12px;
+    letter-spacing: 0;
+    color: var(--muted);
+    border-top: 1px dashed var(--line);
+    padding-top: 12px;
+    margin-top: 24px;
+  }
+  .output-stats {
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+    min-height: 18px;
+  }
+  .output-stats.ready { color: var(--accent); }
+  .rubric {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 10px 10px;
+    margin: 10px 0 0;
+    display: grid;
+    gap: 5px;
+    font-family: var(--sans);
+    font-size: 12.5px;
+    color: #4b453b;
+  }
+  .rubric legend {
+    padding: 0 4px;
+    font-size: 11px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .rubric label { display: flex; gap: 7px; align-items: baseline; cursor: pointer; }
+  .rubric input { accent-color: var(--accent); }
+  .review-queue {
+    margin: 54px 0 18px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+  }
+  .rq-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .rq-head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .rq-note { margin: -4px 0 12px; font-family: var(--sans); font-size: 12px; color: var(--muted); }
+  .rq-other { margin-top: 12px; font-family: var(--sans); font-size: 12px; color: var(--muted); line-height: 1.7; }
+  .rq-other a { color: var(--accent); text-decoration: none; }
+  .rq-head h2 { font-family: var(--serif); font-size: 26px; font-weight: 500; margin: 2px 0 0; }
+  .rq-status { font-family: var(--sans); font-size: 13px; color: var(--muted); margin: 8px 0 14px; }
+  .rq-due { display: grid; gap: 8px; }
+  .rq-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper-2);
+    flex-wrap: wrap;
+  }
+  .rq-sense { font-family: var(--sans); font-size: 13.5px; }
+  .rq-group { font-family: var(--sans); font-size: 10px; letter-spacing: .06em; color: var(--muted); }
+  .rq-answer { margin-left: auto; font-family: var(--serif); }
+  .rq-answer .ipa { font-family: var(--sans); font-size: 12px; color: var(--muted); }
+  .rq-actions { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+  .rq-actions .btn { padding: 5px 9px; font-size: 12px; }
+  .rq-output { margin-top: 18px; }
+  .rq-output h3 { font-family: var(--sans); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+  .rq-manage { margin-top: 14px; font-family: var(--sans); font-size: 12px; color: var(--muted); }
+  .rq-manage summary { cursor: pointer; }
+  .rq-manage .btn { margin-top: 8px; }
+  .rq-empty { font-family: var(--sans); font-size: 13px; color: var(--muted); }
+  .wordlist-table .w { font-family: var(--serif); font-size: 14px; }
+  .card {
+    position: fixed;
+    left: 50%;
+    right: auto;
+    top: auto;
+    bottom: 24px;
+    transform: translateX(-50%);
+    width: min(560px, calc(100vw - 48px));
+    max-height: 60vh;
+    overflow: auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 18px 50px rgba(32,37,34,.14);
+    padding: 22px;
+    z-index: 50;
+  }
+  .card[hidden] { display: none; }
+  .wc-strip { display: none; }
+  .card .close {
+    position: absolute;
+    right: 14px;
+    top: 12px;
+    border: 0;
+    background: none;
+    font-size: 22px;
+    line-height: 1;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .card .wc-top {
+    font-family: var(--sans);
+    font-size: 11px;
+    letter-spacing: 0;
+    color: var(--muted);
+    text-transform: none;
+    padding-right: 28px;
+  }
+  .card h3 {
+    font-family: var(--serif);
+    font-size: 34px;
+    line-height: 1.1;
+    letter-spacing: -.01em;
+    margin: 8px 0 4px;
+  }
+  .wc-phonetic { font-family: var(--sans); font-size: 13px; letter-spacing: .01em; color: var(--muted); margin: 0 0 6px; }
+  .wc-phonetic[hidden] { display: none; }
+  .wc-sense { font-family: var(--sans); font-size: 18px; margin: 0 0 6px; }
+  .wc-note { font-family: var(--sans); font-size: 12px; color: var(--muted); margin: 0 0 18px; }
+  .card.is-target .wc-note { color: var(--accent); }
+  .wc-row { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+  .wc-row span {
+    font-family: var(--sans);
+    font-size: 10px;
+    letter-spacing: .08em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .wc-row p { font-family: var(--serif); font-size: 15px; line-height: 1.65; color: var(--ink); }
+  .wc-actions { gap: 8px; margin-top: 20px; }
+  .wc-actions .btn {
+    border: 1px solid var(--line);
+    background: #F7F8F6;
+    border-radius: 999px;
+    padding: 8px 12px;
+    font-size: 12px;
+    color: var(--ink);
+  }
+  .wc-actions .btn:hover { border-color: var(--accent); color: var(--accent); background: var(--surface); }
+  .backdrop { background: rgba(32,37,34,.25); }
+  .toast {
+    background: var(--ink);
+    border-radius: 999px;
+    font-family: var(--sans);
+    font-size: 12px;
+    letter-spacing: 0;
+    padding: 9px 14px;
+  }
+  .foot {
+    font-family: var(--sans);
+    font-size: 11px;
+    letter-spacing: 0;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+    margin-top: 64px;
+    padding-top: 14px;
+  }
+  .legend, .gauge, .rail, .chart-bar, .coords { display: none; }
+
+  @media (max-width: 760px) {
+    .wrap { padding: 32px 18px 56px; }
+    h1 { font-size: 38px; }
+    .lede { font-size: 14.5px; }
+    .meta { gap: 12px; font-size: 11.5px; }
+    .controls { gap: 12px; }
+    .group h2 { font-size: 22px; }
+    .story { font-size: var(--story-size); }
+    .card {
+      left: 12px;
+      right: 12px;
+      top: auto;
+      bottom: 12px;
+      transform: none;
+      width: auto;
+      max-height: 70vh;
+      border-radius: 16px;
+    }
+  }
+  @media (max-width: 520px) {
+    h1 { font-size: 34px; }
+    .story { font-size: var(--story-size); }
+  }
+  @media print {
+    .progress-thin, .controls, .group-tools, .card, .backdrop, .toast, .cloze-actions, .foot { display: none !important; }
+    .translation[hidden] { display: block !important; }
+    details.panel { border: 0; }
+    details.panel > summary { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap" id="top">
+
+  <header class="top">
+    <div class="chart-bar"><span>VOCAB STORY</span><span>READING / 01–01</span><span>FIELD NOTES</span></div>
+    <div class="eyebrow">词文串学 · Daily 10 · 日常</div>
+    <div class="title-row">
+      <h1>Daily 10 · 日常 10 词</h1>
+      <div class="coords">Daily 10 · 日常<br><span>10 TARGET WORDS</span></div>
+    </div>
+    <p class="lede">点带底色的目标词看本课精讲词卡；点任意英文词查有道词典。每组可切换逐段/逐句中文。</p>
+    <div class="meta">
+      <span class="pill">B1–B2</span>
+      <span class="pill">1 组</span>
+      <span class="pill">10 个目标词</span>
+      <span id="progress">目标词卡 0 / 10</span>
+      <span class="pill" id="looked">查过 0 词</span>
+    </div>
+    <div class="progress-thin"><span id="progress-fill"></span></div>
+    <div class="legend"><span><i class="sw sw-target"></i>目标词</span><span><i class="sw sw-looked"></i>查过</span></div>
+    <div class="gauge" id="gauge" aria-hidden="true"></div>
+    <div class="controls">
+      <button class="btn ghost" id="font-down" aria-label="缩小字号">A−</button>
+      <button class="btn ghost" id="font-up" aria-label="放大字号">A+</button>
+      <button class="btn ghost" id="print-page">打印</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <main>
+<details class="panel"><summary>输入检查</summary><div class="table-wrap"><table><thead><tr><th>原词</th><th>判定</th><th>问题/依据</th><th>建议</th><th>是否采用</th></tr></thead><tbody><tr><td>overdue</td><td>B 可用但偏窄</td><td>中频，常见于账单/借还等具体场景，B2 左右</td><td>保留，注明场景（更常用：late）</td><td>是</td></tr></tbody></table></div></details>
+    <section class="group" id="group-1">
+      <div class="group-head">
+        <span class="group-num">01</span>
+        <div>
+          <div class="station-place">GROUP 01</div>
+          <h2>The Ladder Across the Hall</h2>
+          <p class="group-sub">10 词 · 可切换逐段/逐句中文</p>
+        </div>
+      </div>
+
+      <div class="group-tools">
+
+        <div class="segmented mode-switch" role="group" aria-label="中文对照方式">
+          <span class="mode-label">中文对照</span>
+          <button class="seg is-active" data-mode="off" title="只显示英文">关</button>
+          <button class="seg" data-mode="paragraph" title="每个英文段落后显示中文">逐段</button>
+          <button class="seg" data-mode="sentence" title="每句英文下显示中文">逐句</button>
+        </div>
+        <button class="btn ghost" data-read="story-1">朗读英文</button>
+        <span class="tap-hint">点任意英文词查有道词典</span>
+      </div>
+
+      <article class="story" id="story-1">
+        <p>Daniel&#x27;s <button class="w" data-w="commute">commute</button> home took an hour on Friday because of the rain. He stopped at the corner store for <button class="w" data-w="groceries">groceries</button> — milk, eggs, and a bag of apples. He put the <button class="w" data-w="receipt">receipt</button> in his wallet without looking at it.</p><p>At home, the <button class="w" data-w="laundry">laundry</button> was still in the basket from the morning. A coffee <button class="w" data-w="stain">stain</button> had dried on his white work shirt. He knocked on his <button class="w" data-w="neighbor">neighbor</button>&#x27;s door to <button class="w" data-w="borrow">borrow</button> some bleach.</p><p>Mrs. Ortiz opened the door and laughed. &quot;Borrow mine,&quot; she said, and handed him a bottle of vinegar. &quot;It works better on coffee than bleach.&quot; Then she pointed across the hall at the ladder by his door. &quot;That ladder is three weeks <button class="w" data-w="overdue">overdue</button>, you know,&quot; she said. Daniel felt his face go warm, and he promised to bring it over that night.</p><p>Back home, he used the vinegar, started the washing machine, and ate <button class="w" data-w="leftover">leftover</button> soup on the sofa. He pulled a blanket over his knees, and the room felt <button class="w" data-w="cozy">cozy</button> even with the rain outside. Then he carried the ladder across the hall and knocked on Mrs. Ortiz&#x27;s door again. She smiled and took it, and Daniel went back to his warm room.</p><p>Before bed, he checked the receipt. The shelf label said two dollars for the apples, but he had been charged three dollars. He put the paper by his keys so he would remember to stop at the store on his way to work.</p>
+      </article>
+
+
+
+      <div class="translation" id="translation-1" hidden>
+        <p>周五下雨，丹尼尔下班回家的通勤花了一个小时。他在街角小店停下来买食品杂货——牛奶、鸡蛋，还有一袋苹果。他把收据放进钱包，看都没看。</p><p>回到家，早上就放在篮子里的衣物还没洗。他白色的工作衬衫上，一块咖啡渍已经干了。他敲开邻居的门，想借一点漂白剂。</p><p>奥尔蒂斯太太开了门，笑了起来。“借我的吧，”她说着，递给他一瓶白醋。“去咖啡渍比漂白剂管用。”然后她指了指走廊对面，他门口的那把梯子。她说：“那把梯子已经逾期三周了，你知道吗？”丹尼尔的脸一下子热了，答应那天晚上就还回去。</p><p>回到家，他用白醋处理了污渍，启动洗衣机，然后坐在沙发上吃剩汤。他拉了条毯子盖在腿上，窗外下着雨，房间却让人觉得很舒适。之后，他把梯子搬过走廊，又敲了敲奥尔蒂斯太太的门。她笑着接过梯子，丹尼尔回到了自己温暖的房间。</p><p>睡前，他检查了那张收据。货架标签上写着苹果两美元，他却被人收了三美元。他把小票放在钥匙旁边，好提醒自己上班路上顺路去一趟商店。</p>
+      </div>
+
+      <details class="panel">
+        <summary>覆盖表 · 10 行</summary>
+        <div class="table-wrap"><table><thead><tr><th>单词</th><th>使用形式</th><th>所在句/段</th><th>语境义</th><th>形式调整</th></tr></thead><tbody><tr><td>commute</td><td>commute</td><td>第 1 段第 1 句</td><td>通勤路程（名词）</td><td>无</td></tr><tr><td>groceries</td><td>groceries</td><td>第 1 段第 2 句</td><td>食品杂货（复数名词）</td><td>无</td></tr><tr><td>receipt</td><td>receipt</td><td>第 1 段第 3 句；第 5 段第 1 句再次出现</td><td>收据（名词）</td><td>无</td></tr><tr><td>laundry</td><td>laundry</td><td>第 2 段第 1 句</td><td>待洗的衣物（不可数名词）</td><td>无</td></tr><tr><td>neighbor</td><td>neighbor</td><td>第 2 段第 3 句</td><td>邻居（名词）</td><td>无</td></tr><tr><td>borrow</td><td>borrow</td><td>第 2 段第 3 句；第 3 段第 2 句再次出现</td><td>借入（动词）</td><td>无</td></tr><tr><td>overdue</td><td>overdue</td><td>第 3 段第 5 句</td><td>逾期未还的（形容词）</td><td>无</td></tr><tr><td>cozy</td><td>cozy</td><td>第 4 段第 2 句</td><td>舒适温暖的（形容词）</td><td>无</td></tr><tr><td>stain</td><td>stain</td><td>第 2 段第 2 句</td><td>污渍（名词）</td><td>无</td></tr><tr><td>leftover</td><td>leftover</td><td>第 4 段第 1 句</td><td>剩下的（形容词）</td><td>无</td></tr></tbody></table></div>
+      </details>
+
+      <div class="tasks">
+        <h3>学习任务</h3>
+
+        <div class="task cloze" data-cloze>
+          <h4>1. 完形填空（5 题）</h4>
+          <p class="cloze-bank">词库：commute, groceries, receipt, laundry, neighbor, borrow, overdue, cozy, stain, leftover</p>
+          <ol><li>Daniel&#x27;s <input type="text" data-answer="commute" aria-label="第 1 题答案"> home took an hour on Friday because of the rain.</li><li>He stopped at the corner store for <input type="text" data-answer="groceries" aria-label="第 2 题答案"> — milk, eggs, and a bag of apples.</li><li>At home, a coffee <input type="text" data-answer="stain" aria-label="第 3 题答案"> had dried on his white work shirt.</li><li>&quot;That ladder is three weeks <input type="text" data-answer="overdue" aria-label="第 4 题答案">, you know,&quot; Mrs. Ortiz said.</li><li>Before bed, he checked the <input type="text" data-answer="receipt" aria-label="第 5 题答案"> and found he had been charged too much.</li></ol>
+          <div class="cloze-actions">
+            <button class="btn primary" data-check>检查这 5 题</button>
+            <button class="btn ghost" data-reset>再试一次</button>
+            <span class="cloze-result">填完点检查</span>
+          </div>
+          <details class="answers"><summary>显示答案</summary><p>1. commute　2. groceries　3. stain　4. overdue　5. receipt</p></details>
+        </div>
+        <div class="task">
+          <h4>2. 回忆（5 题）</h4>
+          <ol><li>早上就放在篮子里、等着洗的衣物（不可数名词）：______</li><li>住在你隔壁的人：______</li><li>向别人临时借东西，之后要还（动词）：______</li><li>毯子盖在腿上、雨在窗外，房间给人的感觉：______</li><li>上一顿没吃完、这一顿接着吃的（汤）：______</li></ol>
+          <details class="answers"><summary>显示答案</summary><p>1. laundry　2. neighbor　3. borrow　4. cozy　5. leftover</p></details>
+        </div>
+        <div class="task">
+          <h4>3. 输出（1 题）</h4>
+          <p>用下面 5 个词写 3–5 句，描述你自己的一个普通工作日或周末： <strong>commute, groceries, neighbor, cozy, leftover</strong></p>
+          <textarea id="output-1" data-targets="commute|groceries|neighbor|cozy|leftover" placeholder="Write here..."></textarea>
+          <div class="output-stats" data-output-stats>0 句 · 已用 0/5 个目标词</div>
+          <div class="cloze-actions">
+            <button class="btn" data-copy="output-1">复制我的句子</button>
+            <button class="btn ghost" data-feedback="output-1" data-feedback-targets="commute, groceries, neighbor, cozy, leftover">复制给 AI 批改</button>
+          </div>
+          <fieldset class="rubric">
+            <legend>交卷前自查</legend>
+            <label><input type="checkbox"> 用满 5 个目标词，词义都对</label>
+            <label><input type="checkbox"> 3–5 句，句子连成一个小场景</label>
+            <label><input type="checkbox"> 搭配、时态、拼写没有明显错误</label>
+          </fieldset>
+          <details class="answers"><summary>显示 model answer</summary><p>My commute to work is only fifteen minutes, so I often walk. After work, I bought groceries and talked to my neighbor outside the shop. In the evening, I made the living room cozy with a warm lamp and ate leftover noodles. It was a simple day, but I felt happy.</p><p class="answers-note">- Checklist：5 个词都用上且词义正确；3–5 句连成一个小场景；搭配、时态、拼写无明显错误。</p></details>
+        </div>
+        <div class="task">
+          <h4>4. 改错（3 题）</h4>
+          <ol><li>I need to borrow a ladder to my neighbor.</li><li>The laundry are still in the basket.</li><li>There is many leftover food in the fridge.</li></ol>
+          <details class="answers"><summary>显示答案</summary><ol><li>I need to borrow a ladder from my neighbor.（borrow something from someone）</li><li>The laundry is still in the basket.（laundry 作“待洗衣物”时不可数）</li><li>There is a lot of leftover food in the fridge.（food 不可数，用 a lot of；leftover 作形容词）</li></ol></details>
+        </div>
+        <p class="review">Day 1（2026-12-09）：读故事 + 完形。 · Day 3（2026-12-11）：回忆题。 · Day 7（2026-12-15）：输出题 + 改错。 · Day 14（2026-12-22）：混合复习；把 `commute`、`borrow`、`cozy` 编进新一集。</p>
+      </div>
+    </section>
+    <section class="review-queue" id="review-queue" aria-labelledby="rq-title">
+      <div class="rq-head">
+        <div>
+          <p class="eyebrow">SPACED REVIEW</p>
+          <h2 id="rq-title">复习队列</h2>
+        </div>
+        <div class="rq-head-actions">
+          <button class="btn primary" id="rq-join">加入复习计划</button>
+          <button class="btn ghost" id="rq-ics" hidden>导出日历</button>
+        </div>
+      </div>
+      <p class="rq-status" id="rq-status">还没有加入。加入后按 Day 3 / 7 / 14 复习这 10 个词；到期词会显示在这里，可导出日历提醒。</p>
+
+      <div class="rq-due" id="rq-due"></div>
+      <div class="rq-other" id="rq-other" hidden></div>
+      <div class="rq-output" id="rq-output" hidden>
+        <h3>输出复习</h3>
+        <p class="rq-status">用今天到期的词写 2–3 句：<strong id="rq-output-words"></strong></p>
+        <textarea id="rq-text" placeholder="Write here..."></textarea>
+        <div class="cloze-actions">
+          <button class="btn" id="rq-copy">复制我的句子</button>
+        </div>
+      </div>
+      <details class="rq-manage">
+        <summary>管理复习计划</summary>
+        <button class="btn ghost" id="rq-reset">清空复习计划</button>
+      </details>
+    </section>
+    <details class="panel" style="margin-top: 46px;">
+      <summary>单词总表 · 10 行（点单词看词卡）</summary>
+      <div class="table-wrap">
+        <table class="wordlist-table">
+          <thead><tr><th>单词</th><th>词性</th><th>语境义</th><th>组</th></tr></thead>
+          <tbody><tr><td><button class="w" data-w="commute#1" data-base="commute">commute</button></td><td>n.</td><td>通勤路程</td><td>—</td></tr><tr><td><button class="w" data-w="groceries#2" data-base="groceries">groceries</button></td><td>n. pl.</td><td>食品杂货</td><td>—</td></tr><tr><td><button class="w" data-w="receipt#3" data-base="receipt">receipt</button></td><td>n.</td><td>收据</td><td>—</td></tr><tr><td><button class="w" data-w="laundry#4" data-base="laundry">laundry</button></td><td>n.</td><td>待洗的衣物</td><td>—</td></tr><tr><td><button class="w" data-w="neighbor#5" data-base="neighbor">neighbor</button></td><td>n.</td><td>邻居</td><td>—</td></tr><tr><td><button class="w" data-w="borrow#6" data-base="borrow">borrow</button></td><td>v.</td><td>借入</td><td>—</td></tr><tr><td><button class="w" data-w="overdue#7" data-base="overdue">overdue</button></td><td>adj.</td><td>逾期未还的</td><td>—</td></tr><tr><td><button class="w" data-w="cozy#8" data-base="cozy">cozy</button></td><td>adj.</td><td>舒适温暖的</td><td>—</td></tr><tr><td><button class="w" data-w="stain#9" data-base="stain">stain</button></td><td>n.</td><td>污渍</td><td>—</td></tr><tr><td><button class="w" data-w="leftover#10" data-base="leftover">leftover</button></td><td>adj.</td><td>剩下的</td><td>—</td></tr></tbody>
+        </table>
+      </div>
+    </details><details class="panel"><summary>质量自检</summary><ul><li>覆盖率：100%（10/10）</li><li>目标词密度：5.04%</li><li>含复现词密度：无复现词</li><li>非目标词：均在 B1 及以下；`vinegar`、`bleach` 为具体家庭用品，可由语境猜出</li><li>常用度：A 9 个 / B 1 个（`overdue`，见输入检查）</li><li>输入检查：1 项（`overdue` B）</li><li>产出目标：能（5 个词，3–5 句）</li><li>检索覆盖：每个目标词都进入任务</li><li>结构：完整</li><li>脚本：已运行（`check_coverage.py --require-practice` 与 `build_html.py` 均通过）</li><li>备注：B1；美式英语；正文 238 词，目标词出现 12 次；无 IPA（构建时可选，未写入 Markdown）</li></ul></details>
+    </main>
+  </div>
+
+  <footer class="foot">
+    Daily 10 · 日常 10 词 · 10 个目标词 · 逐段/逐句中文 + 完形 + 输出自查 + 复习队列。目标词有本课精讲卡；其他词点开查有道词典中文释义（只把单词发给有道）；点“有道详情”会打开新标签。发音优先使用系统英文语音；没有时回退到有道 dictvoice（试用，会把单词发给有道）。
+  </footer>
+</div>
+
+<aside class="card" id="wordcard" hidden role="dialog" aria-modal="false" aria-labelledby="wc-word">
+  <div class="wc-strip" id="wc-strip">
+    <span id="wc-kind">FIELD NOTE</span>
+    <span id="wc-source">TEXT</span>
+  </div>
+  <button class="close" id="close-card" aria-label="关闭词卡">×</button>
+  <div class="wc-top"><span id="wc-pos"></span><span id="wc-group"></span></div>
+  <h3 id="wc-word"></h3>
+  <p class="wc-phonetic" id="wc-phonetic"></p>
+  <p class="wc-sense" id="wc-sense"></p>
+  <p class="wc-note" id="wc-note"></p>
+  <div class="wc-row" id="wc-collocation-row"><span>常见搭配</span><p id="wc-collocation"></p></div>
+  <div class="wc-row" id="wc-example-row"><span>故事原句</span><p id="wc-example"></p></div>
+  <div class="wc-actions">
+    <button class="btn" id="wc-speak">🔊 发音</button>
+    <button class="btn" id="wc-speak-example">🔊 例句</button>
+    <button class="btn ghost" id="wc-copy">复制词卡</button>
+    <button class="btn ghost" id="wc-online" hidden>有道词典</button>
+    <a class="btn ghost" id="wc-cn" href="#" target="_blank" rel="noopener" hidden>去有道看中文</a>
+  </div>
+</aside>
+<div class="backdrop" id="backdrop" hidden></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+  const GLOSSARY = {"commute": {"pos": "n.", "sense": "通勤路程", "collocation": "a long commute, daily commute", "example": "Daniel's commute home took an hour on Friday because of the rain.", "group": "第 1 组"}, "groceries": {"pos": "n. pl.", "sense": "食品杂货", "collocation": "buy groceries, a bag of groceries", "example": "He stopped at the corner store for groceries.", "group": "第 1 组"}, "receipt": {"pos": "n.", "sense": "收据", "collocation": "keep a receipt, check a receipt", "example": "He put the receipt in his wallet without looking at it.", "group": "第 1 组"}, "laundry": {"pos": "n.", "sense": "待洗的衣物", "collocation": "do the laundry, a laundry basket", "example": "At home, the laundry was still in the basket from the morning.", "group": "第 1 组"}, "neighbor": {"pos": "n.", "sense": "邻居", "collocation": "next-door neighbor, my neighbor's door", "example": "He knocked on his neighbor's door to borrow some bleach.", "group": "第 1 组"}, "borrow": {"pos": "v.", "sense": "借入", "collocation": "borrow something from someone", "example": "He knocked on his neighbor's door to borrow some bleach.", "group": "第 1 组"}, "overdue": {"pos": "adj.", "sense": "逾期未还的", "collocation": "three weeks overdue, an overdue bill", "example": "\"That ladder is three weeks overdue, you know,\" she said.", "group": "第 1 组"}, "cozy": {"pos": "adj.", "sense": "舒适温暖的", "collocation": "a cozy room, feel cozy", "example": "He pulled a blanket over his knees, and the room felt cozy even with the rain outside.", "group": "第 1 组"}, "stain": {"pos": "n.", "sense": "污渍", "collocation": "a coffee stain, remove a stain", "example": "A coffee stain had dried on his white work shirt.", "group": "第 1 组"}, "leftover": {"pos": "adj.", "sense": "剩下的", "collocation": "leftover soup, leftover food", "example": "Back home, he used the vinegar, started the washing machine, and ate leftover soup on the sofa.", "group": "第 1 组"}, "commute#1": {"pos": "n.", "sense": "通勤路程", "collocation": "a long commute, daily commute", "example": "Daniel's commute home took an hour on Friday because of the rain.", "group": "第 1 组"}, "groceries#2": {"pos": "n. pl.", "sense": "食品杂货", "collocation": "buy groceries, a bag of groceries", "example": "He stopped at the corner store for groceries.", "group": "第 1 组"}, "receipt#3": {"pos": "n.", "sense": "收据", "collocation": "keep a receipt, check a receipt", "example": "He put the receipt in his wallet without looking at it.", "group": "第 1 组"}, "laundry#4": {"pos": "n.", "sense": "待洗的衣物", "collocation": "do the laundry, a laundry basket", "example": "At home, the laundry was still in the basket from the morning.", "group": "第 1 组"}, "neighbor#5": {"pos": "n.", "sense": "邻居", "collocation": "next-door neighbor, my neighbor's door", "example": "He knocked on his neighbor's door to borrow some bleach.", "group": "第 1 组"}, "borrow#6": {"pos": "v.", "sense": "借入", "collocation": "borrow something from someone", "example": "He knocked on his neighbor's door to borrow some bleach.", "group": "第 1 组"}, "overdue#7": {"pos": "adj.", "sense": "逾期未还的", "collocation": "three weeks overdue, an overdue bill", "example": "\"That ladder is three weeks overdue, you know,\" she said.", "group": "第 1 组"}, "cozy#8": {"pos": "adj.", "sense": "舒适温暖的", "collocation": "a cozy room, feel cozy", "example": "He pulled a blanket over his knees, and the room felt cozy even with the rain outside.", "group": "第 1 组"}, "stain#9": {"pos": "n.", "sense": "污渍", "collocation": "a coffee stain, remove a stain", "example": "A coffee stain had dried on his white work shirt.", "group": "第 1 组"}, "leftover#10": {"pos": "adj.", "sense": "剩下的", "collocation": "leftover soup, leftover food", "example": "Back home, he used the vinegar, started the washing machine, and ate leftover soup on the sofa.", "group": "第 1 组"}};
+
+  const FULL_GLOSSARY = {};
+
+  const PHONETICS = {"commute": "kəˈmjuːt", "groceries": "ˈɡroʊsəriz", "receipt": "rɪˈsiːt", "laundry": "ˈlɔndri", "neighbor": "ˈneɪbər", "borrow": "ˈbɔːroʊ", "overdue": "ˌoʊvərˈduː", "cozy": "ˈkoʊzi", "stain": "steɪn", "leftover": "ˈleftoʊvər", "commute#1": "kəˈmjuːt", "groceries#2": "ˈɡroʊsəriz", "receipt#3": "rɪˈsiːt", "laundry#4": "ˈlɔndri", "neighbor#5": "ˈneɪbər", "borrow#6": "ˈbɔːroʊ", "overdue#7": "ˌoʊvərˈduː", "cozy#8": "ˈkoʊzi", "stain#9": "steɪn", "leftover#10": "ˈleftoʊvər"};
+  const SESSION_ID = "b32d0388b5";
+  const TARGET_COUNT = 10;
+
+  const LOOKUP_CACHE_KEY = "vocab-story-dict-v2";
+  const LOOKUP_CACHE = (() => {
+    try {
+      const value = JSON.parse(localStorage.getItem(LOOKUP_CACHE_KEY) || "{}");
+      return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+    } catch (error) {
+      return {};
+    }
+  })();
+  const youdaoPending = new Map();
+  let youdaoSeq = 0;
+
+  const card = document.getElementById("wordcard");
+  const backdrop = document.getElementById("backdrop");
+  let currentCardKey = null;
+  let currentCardDisplay = "";
+  const seen = new Set();
+  const looked = new Set();
+  const CONTEXT = {};
+  let lastFocus = null;
+
+  function toast(message) {
+    const el = document.getElementById("toast");
+    el.textContent = message;
+    el.classList.add("show");
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  function openCard(key, display) {
+    currentCardKey = key;
+    currentCardDisplay = display || key;
+    const rich = GLOSSARY[key];
+    const compact = FULL_GLOSSARY[key];
+    if (!rich && !compact) {
+      openOnlineCard(key, display);
+      return;
+    }
+    lastFocus = document.activeElement;
+    document.getElementById("wc-word").textContent = display || key;
+    const phonetic = PHONETICS[key] || "";
+    const phoneticEl = document.getElementById("wc-phonetic");
+    phoneticEl.textContent = phonetic ? "/" + phonetic + "/" : "";
+    phoneticEl.hidden = !phonetic;
+    document.getElementById("wc-pos").textContent = rich ? rich.pos : compact[0];
+    document.getElementById("wc-group").textContent = rich ? rich.group : "全文词表";
+    document.getElementById("wc-sense").textContent = rich ? rich.sense : compact[1];
+    document.getElementById("wc-note").textContent = rich
+      ? "目标词 · 本组重点"
+      : "非目标词 · 能查，但不用背";
+    const strip = document.getElementById("wc-strip");
+    strip.classList.toggle("is-target", Boolean(rich));
+    card.classList.toggle("is-target", Boolean(rich));
+    document.getElementById("wc-kind").textContent = rich ? "TARGET WORD" : "BACKGROUND WORD";
+    document.getElementById("wc-source").textContent = rich ? "TARGET" : "TEXT";
+    document.getElementById("wc-cn").hidden = true;
+    document.getElementById("wc-online").hidden = false;
+    const context = CONTEXT[key];
+    document.getElementById("wc-collocation").textContent = rich ? rich.collocation : "—";
+    document.getElementById("wc-example").textContent = rich ? rich.example : (context || "—");
+    document.getElementById("wc-collocation-row").hidden = !rich;
+    document.getElementById("wc-example-row").hidden = !rich && !context;
+    document.getElementById("wc-speak-example").hidden = !rich && !context;
+    card.hidden = false;
+    backdrop.hidden = false;
+    document.body.classList.add("card-open");
+    document.getElementById("close-card").focus();
+
+    if (!looked.has(key)) {
+      looked.add(key);
+      document.getElementById("looked").textContent = "查过 " + looked.size + " 词";
+      markLooked(key);
+    }
+    if (rich && !seen.has(key)) {
+      seen.add(key);
+      markSeen(key);
+      updateProgress();
+    }
+  }
+
+  function cleanDictText(value) {
+    return String(value || "")
+      .replace(/<[^>]*>/g, "")
+      .replace(/&nbsp;/gi, " ")
+      .replace(/&amp;/gi, "&")
+      .replace(/&lt;/gi, "<")
+      .replace(/&gt;/gi, ">")
+      .replace(/&quot;/gi, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function parseYoudaoExplain(value) {
+    const text = cleanDictText(value);
+    const pos = [];
+    const posPattern = /(?:^|;\s*)([a-z]+\.)\s*/gi;
+    let match;
+    while ((match = posPattern.exec(text))) {
+      const item = match[1].toLowerCase();
+      if (!pos.includes(item)) pos.push(item);
+    }
+    const sense = text
+      .replace(/(^|;\s*)[a-z]+\.\s*/gi, "$1")
+      .replace(/^;\s*/, "")
+      .trim();
+    return { pos: pos.slice(0, 3).join(" / "), sense: sense || text };
+  }
+
+  function saveLookupCache() {
+    const keys = Object.keys(LOOKUP_CACHE);
+    if (keys.length > 500) {
+      keys.slice(0, keys.length - 500).forEach((key) => delete LOOKUP_CACHE[key]);
+    }
+    try {
+      localStorage.setItem(LOOKUP_CACHE_KEY, JSON.stringify(LOOKUP_CACHE));
+    } catch (error) {
+      /* cache is best effort */
+    }
+  }
+
+  function lookupYoudao(key, display) {
+    return new Promise((resolve, reject) => {
+      youdaoSeq += 1;
+      const id = "yd" + youdaoSeq;
+      const callback = "__vocabStoryYd" + youdaoSeq;
+      const iframe = document.createElement("iframe");
+      iframe.hidden = true;
+      iframe.setAttribute("sandbox", "allow-scripts");
+      iframe.setAttribute("aria-hidden", "true");
+      const src =
+        "https://dict.youdao.com/suggest?num=5&ver=3.0&doctype=json&cache=false&le=en&q=" +
+        encodeURIComponent(display || key) +
+        "&callback=" +
+        callback;
+      iframe.srcdoc =
+        '<!doctype html><meta charset="utf-8"><script>window.' +
+        callback +
+        '=function(data){parent.postMessage({__vocabStoryYoudao:true,id:"' +
+        id +
+        '",data:data},"*")};window.__vocabStoryYdError=function(){parent.postMessage({__vocabStoryYoudao:true,id:"' +
+        id +
+        '",error:"load"},"*")};<\/script><script referrerpolicy="no-referrer" src="' +
+        src +
+        '" onerror="__vocabStoryYdError()"><\/script>';
+      const timer = setTimeout(() => {
+        cleanupYoudao(id);
+        reject(new Error("timeout"));
+      }, 9000);
+      youdaoPending.set(id, { iframe, timer, resolve, reject });
+      document.body.appendChild(iframe);
+    });
+  }
+
+  function cleanupYoudao(id) {
+    const pending = youdaoPending.get(id);
+    if (!pending) return null;
+    clearTimeout(pending.timer);
+    pending.iframe.remove();
+    youdaoPending.delete(id);
+    return pending;
+  }
+
+  window.addEventListener("message", (event) => {
+    const data = event.data;
+    if (!data || data.__vocabStoryYoudao !== true) return;
+    const pending = youdaoPending.get(data.id);
+    if (!pending || event.source !== pending.iframe.contentWindow) return;
+    cleanupYoudao(data.id);
+    if (data.error) {
+      pending.reject(new Error(data.error));
+    } else {
+      pending.resolve(data.data);
+    }
+  });
+
+  function parseYoudaoEntry(key, display, data) {
+    const entries =
+      data && data.data && Array.isArray(data.data.entries) ? data.data.entries : [];
+    if (!entries.length) return null;
+    const wanted = display || key;
+    const exact = entries.find((item) => item && item.entry === wanted);
+    const lower = entries.find(
+      (item) => item && String(item.entry || "").toLowerCase() === key
+    );
+    const best = exact || lower || entries[0];
+    const raw = cleanDictText(best && best.explain);
+    if (!raw) return null;
+    const parsed = parseYoudaoExplain(raw);
+    return {
+      source: "youdao",
+      pos: parsed.pos,
+      phonetic: PHONETICS[key] || "",
+      sense: parsed.sense,
+      note: "有道词典中文释义（可能含多义）",
+      matched: Boolean(exact || lower),
+      entry: (best && best.entry) || key,
+    };
+  }
+
+  function renderOnlineEntry(key, entry) {
+    const phonetic = String(entry.phonetic || PHONETICS[key] || "").replace(/^\/+|\/+$/g, "");
+    const phoneticEl = document.getElementById("wc-phonetic");
+    phoneticEl.textContent = phonetic ? "/" + phonetic + "/" : "";
+    phoneticEl.hidden = !phonetic;
+    document.getElementById("wc-pos").textContent = entry.pos || "—";
+    document.getElementById("wc-group").textContent =
+      entry.source === "youdao" ? "有道词典" : "在线词典";
+    document.getElementById("wc-sense").textContent = entry.sense || "未收录";
+    document.getElementById("wc-note").textContent =
+      entry.matched === false
+        ? "未精确匹配，以下是相近词释义；点“有道详情”查看"
+        : entry.note || "词典释义（可能含多义）";
+    document.getElementById("wc-source").textContent =
+      entry.source === "youdao" ? "YOUDAO" : "ONLINE";
+    document.getElementById("wc-kind").textContent = "DICTIONARY";
+    const context = CONTEXT[key];
+    document.getElementById("wc-collocation-row").hidden = true;
+    document.getElementById("wc-example").textContent = context || "—";
+    document.getElementById("wc-example-row").hidden = !context;
+    document.getElementById("wc-speak-example").hidden = !context;
+    const cn = document.getElementById("wc-cn");
+    cn.textContent = entry.source === "youdao" ? "有道详情" : "去有道看中文";
+    cn.href = "https://dict.youdao.com/result?word=" + encodeURIComponent(entry.entry || key) + "&lang=en";
+    cn.hidden = false;
+    card.hidden = false;
+    backdrop.hidden = false;
+    document.body.classList.add("card-open");
+    document.getElementById("close-card").focus();
+  }
+
+  async function openOnlineCard(key, display) {
+    currentCardKey = key;
+    currentCardDisplay = display || key;
+    lastFocus = document.activeElement;
+    document.getElementById("wc-word").textContent = display || key;
+    document.getElementById("wc-pos").textContent = "—";
+    document.getElementById("wc-group").textContent = "有道词典";
+    document.getElementById("wc-phonetic").textContent = "";
+    document.getElementById("wc-phonetic").hidden = true;
+    document.getElementById("wc-sense").textContent = "查询中…";
+    document.getElementById("wc-note").textContent = "正在查有道词典";
+    document.getElementById("wc-kind").textContent = "DICTIONARY";
+    document.getElementById("wc-source").textContent = "YOUDAO";
+    document.getElementById("wc-collocation-row").hidden = true;
+    const context = CONTEXT[key];
+    document.getElementById("wc-example").textContent = context || "—";
+    document.getElementById("wc-example-row").hidden = !context;
+    document.getElementById("wc-speak-example").hidden = !context;
+    const strip = document.getElementById("wc-strip");
+    strip.classList.remove("is-target");
+    card.classList.remove("is-target");
+    const cn = document.getElementById("wc-cn");
+    cn.textContent = "有道详情";
+    cn.href = "https://dict.youdao.com/result?word=" + encodeURIComponent(display || key) + "&lang=en";
+    cn.hidden = false;
+    document.getElementById("wc-online").hidden = true;
+    card.hidden = false;
+    backdrop.hidden = false;
+    document.body.classList.add("card-open");
+    document.getElementById("close-card").focus();
+
+    if (!looked.has(key)) {
+      looked.add(key);
+      document.getElementById("looked").textContent = "查过 " + looked.size + " 词";
+      markLooked(key);
+    }
+
+    if (LOOKUP_CACHE[key]) {
+      renderOnlineEntry(key, LOOKUP_CACHE[key]);
+      return;
+    }
+
+    try {
+      const data = await lookupYoudao(key, display || key);
+      const entry = parseYoudaoEntry(key, display || key, data);
+      if (!entry) throw new Error("not found");
+      LOOKUP_CACHE[key] = entry;
+      saveLookupCache();
+      if (currentCardKey === key && !card.hidden) renderOnlineEntry(key, entry);
+    } catch (error) {
+      if (currentCardKey !== key || card.hidden) return;
+      document.getElementById("wc-sense").textContent = "有道词典暂时不可用（未收录或网络问题）";
+      document.getElementById("wc-note").textContent = "可点下方“有道详情”查看，或稍后再试";
+      document.getElementById("wc-phonetic").hidden = true;
+      card.hidden = false;
+    }
+  }
+
+  function closeCard() {
+    currentCardKey = null;
+    card.hidden = true;
+    backdrop.hidden = true;
+    document.body.classList.remove("card-open");
+    if (lastFocus) lastFocus.focus();
+  }
+
+  function markSeen(key) {
+    document.querySelectorAll(".w").forEach((el) => {
+      if (el.dataset.w === key) el.classList.add("seen");
+    });
+  }
+
+  function markLooked(key) {
+    document.querySelectorAll(".w").forEach((el) => {
+      if (el.dataset.w === key) el.classList.add("looked");
+    });
+  }
+
+  function wrapStoryWords() {
+    document.querySelectorAll(".story").forEach((story) => {
+      const walker = document.createTreeWalker(story, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach((node) => {
+        if (node.parentElement.closest(".w")) return;
+        const text = node.nodeValue;
+        const regex = /[A-Za-z][A-Za-z'’\-]*/g;
+        let match;
+        let last = 0;
+        const fragment = document.createDocumentFragment();
+        while ((match = regex.exec(text))) {
+          const token = match[0];
+          const key = token.toLowerCase().replace(/’/g, "'").replace(/'s$/, "");
+          fragment.append(text.slice(last, match.index));
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "w non-target" + (FULL_GLOSSARY[key] ? " glossary" : " runtime");
+          button.tabIndex = FULL_GLOSSARY[key] ? 0 : -1;
+          button.dataset.w = key;
+          button.dataset.display = token;
+          button.textContent = token;
+          if (!CONTEXT[key]) {
+            const paragraph = node.parentElement.textContent;
+            const sentences = paragraph.match(/[^.!?]+[.!?]?/g) || [paragraph];
+            CONTEXT[key] = (sentences.find((part) => part.toLowerCase().includes(key)) || paragraph).trim();
+          }
+          fragment.append(button);
+          last = match.index + token.length;
+        }
+        if (last > 0) {
+          fragment.append(text.slice(last));
+          node.parentNode.replaceChild(fragment, node);
+        }
+      });
+    });
+  }
+
+  const totalWords = TARGET_COUNT;
+  const gauge = document.getElementById("gauge");
+  for (let index = 0; index < totalWords; index += 1) {
+    gauge.append(document.createElement("span"));
+  }
+
+  function updateProgress() {
+    const total = totalWords;
+    document.getElementById("progress").textContent = "目标词卡 " + seen.size + " / " + total;
+    const fill = document.getElementById("progress-fill");
+    if (fill) fill.style.width = (seen.size / total * 100) + "%";
+    [...gauge.children].forEach((tick, index) => {
+      tick.classList.toggle("on", index < seen.size);
+    });
+  }
+
+  function speakYoudao(text) {
+    const audio = new Audio("https://dict.youdao.com/dictvoice?audio=" + encodeURIComponent(text) + "&type=2");
+    audio.play()
+      .then(() => toast("系统没有英文语音，已改用有道发音（试用）"))
+      .catch(() => toast("这个浏览器没有可用语音"));
+  }
+
+  function pickEnglishVoice() {
+    const voices = window.speechSynthesis.getVoices().filter((voice) => /^en(-|_|$)/i.test(voice.lang || ""));
+    const preferred = ["Samantha", "Kathy", "Daniel", "Karen", "Moira", "Tessa", "Rishi"];
+    for (const name of preferred) {
+      const match = voices.find((voice) => voice.name.toLowerCase() === name.toLowerCase());
+      if (match) return match;
+    }
+    const novelty = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Fred|Good News|Jester|Junior|Organ|Ralph|Superstar|Trinoids|Whisper|Wobble|Zarvox|Grandma|Grandpa|Eddy|Flo|Reed|Rocko|Sandy)\b/i;
+    return voices.find((voice) => !novelty.test(voice.name)) || null;
+  }
+
+  function speak(text, allowYoudao = false, retried = false) {
+    if (!("speechSynthesis" in window)) {
+      if (allowYoudao) speakYoudao(text);
+      else toast("这个浏览器不支持语音朗读");
+      return;
+    }
+    const voice = pickEnglishVoice();
+    if (!voice) {
+      if (!retried) {
+        let done = false;
+        const retry = () => {
+          if (done) return;
+          done = true;
+          window.speechSynthesis.removeEventListener("voiceschanged", retry);
+          speak(text, allowYoudao, true);
+        };
+        window.speechSynthesis.addEventListener("voiceschanged", retry, { once: true });
+        window.setTimeout(() => {
+          if (done) return;
+          done = true;
+          window.speechSynthesis.removeEventListener("voiceschanged", retry);
+          if (allowYoudao) speakYoudao(text);
+          else toast("系统里没有英文语音；可以点单词的“发音”试用有道");
+        }, 700);
+        return;
+      }
+      if (allowYoudao) speakYoudao(text);
+      else toast("系统里没有英文语音；可以点单词的“发音”试用有道");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.voice = voice;
+    utterance.lang = voice.lang || "en-US";
+    utterance.rate = 0.95;
+    utterance.pitch = 1;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  document.addEventListener("click", (event) => {
+    const word = event.target.closest(".w");
+    if (word) {
+      event.preventDefault();
+      openCard(word.dataset.w, word.dataset.display || word.textContent);
+      return;
+    }
+    if (event.target.id === "close-card" || event.target === backdrop) {
+      closeCard();
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !card.hidden) closeCard();
+  });
+
+  const stations = [...document.querySelectorAll(".station")];
+  const stationSections = [...document.querySelectorAll(".group")];
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        stations.forEach((station) => {
+          station.classList.toggle("is-active", station.dataset.station === entry.target.id);
+        });
+      });
+    }, { rootMargin: "-15% 0px -65% 0px", threshold: 0 });
+    stationSections.forEach((section) => observer.observe(section));
+  }
+
+  function splitChineseSentences(text) {
+    const sentences = [];
+    let start = 0;
+    for (let index = 0; index < text.length; index += 1) {
+      if (!/[。！？]/.test(text[index])) continue;
+      let end = index + 1;
+      while (end < text.length && /[。！？…”"']/.test(text[end])) end += 1;
+      const sentence = text.slice(start, end).trim();
+      if (sentence) sentences.push(sentence);
+      start = end;
+      index = end - 1;
+    }
+    const rest = text.slice(start).trim();
+    if (rest) sentences.push(rest);
+    return sentences;
+  }
+
+  function splitEnglishSentences(paragraph) {
+    const sentences = [];
+    let fragment = document.createDocumentFragment();
+    let hasContent = false;
+
+    const appendText = (text) => {
+      if (!text) return;
+      fragment.appendChild(document.createTextNode(text));
+      hasContent = true;
+    };
+
+    const flush = () => {
+      if (!hasContent) return;
+      sentences.push(fragment);
+      fragment = document.createDocumentFragment();
+      hasContent = false;
+    };
+
+    const appendNodeText = (text) => {
+      let start = 0;
+      for (let index = 0; index < text.length; index += 1) {
+        const character = text[index];
+        if (character !== "." && character !== "!" && character !== "?") continue;
+        if (character === ".") {
+          const before = text.slice(0, index).match(/([A-Za-z]+)$/);
+          if (before && /^(Mr|Mrs|Ms|Dr|Prof|St|Jr|Sr|vs|etc|No)$/i.test(before[1])) continue;
+        }
+        let end = index + 1;
+        if (end < text.length && /[”"']/.test(text[end])) end += 1;
+        appendText(text.slice(start, end));
+        let spaceEnd = end;
+        while (spaceEnd < text.length && /\s/.test(text[spaceEnd])) spaceEnd += 1;
+        appendText(text.slice(end, spaceEnd));
+        flush();
+        start = spaceEnd;
+        index = spaceEnd - 1;
+      }
+      if (start < text.length) appendText(text.slice(start));
+    };
+
+    paragraph.childNodes.forEach((node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        appendNodeText(node.nodeValue || "");
+        return;
+      }
+      fragment.appendChild(node.cloneNode(true));
+      hasContent = true;
+    });
+    flush();
+    return sentences;
+  }
+
+  function setGroupMode(group, mode) {
+    group.dataset.mode = mode;
+    const story = group.querySelector(".story:not(.story-sentences)");
+    const sentenceView = group.querySelector(".story-sentences");
+    if (story) {
+      story.hidden = mode === "sentence";
+      story.querySelectorAll(".zh-inline").forEach((line) => {
+        line.hidden = mode !== "paragraph";
+      });
+    }
+    if (sentenceView) sentenceView.hidden = mode !== "sentence";
+    group.querySelectorAll("[data-mode]").forEach((button) => {
+      const active = button.dataset.mode === mode;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+  }
+
+  function initTranslations() {
+    document.querySelectorAll(".group").forEach((group) => {
+      const story = group.querySelector(".story:not(.story-sentences)");
+      const panel = group.querySelector(".translation");
+      if (!story || !panel) return;
+
+      const zhParagraphs = [...panel.querySelectorAll("p")].map((p) => p.textContent.trim());
+      const enParagraphs = [...story.querySelectorAll(":scope > p")];
+
+      enParagraphs.forEach((paragraph, index) => {
+        if (!zhParagraphs[index]) return;
+        const zh = document.createElement("p");
+        zh.className = "zh-inline";
+        zh.hidden = true;
+        zh.textContent = zhParagraphs[index];
+        paragraph.after(zh);
+      });
+
+      const sentenceView = document.createElement("div");
+      sentenceView.className = "story story-sentences";
+      sentenceView.id = story.id.replace("story-", "sentences-");
+      sentenceView.hidden = true;
+      let sentenceReady = true;
+
+      enParagraphs.forEach((paragraph, index) => {
+        const sentences = splitEnglishSentences(paragraph);
+        const zhSentences = splitChineseSentences(zhParagraphs[index] || "");
+        if (sentences.length !== zhSentences.length) sentenceReady = false;
+        sentences.forEach((fragment, sentenceIndex) => {
+          const block = document.createElement("div");
+          block.className = "sentence-block" + (index > 0 && sentenceIndex === 0 ? " paragraph-start" : "");
+          const en = document.createElement("p");
+          en.className = "sentence-en";
+          en.appendChild(fragment);
+          const zh = document.createElement("p");
+          zh.className = "sentence-zh";
+          zh.textContent = zhSentences[sentenceIndex] || "";
+          block.append(en, zh);
+          sentenceView.append(block);
+        });
+      });
+
+      story.after(sentenceView);
+      panel.hidden = true;
+
+      const modeSwitch = group.querySelector(".mode-switch");
+      modeSwitch.querySelectorAll("[data-mode]").forEach((button) => {
+        button.addEventListener("click", () => setGroupMode(group, button.dataset.mode));
+      });
+      const sentenceButton = modeSwitch.querySelector('[data-mode="sentence"]');
+      if (!sentenceReady && sentenceButton) {
+        sentenceButton.disabled = true;
+        sentenceButton.title = "这篇的中文翻译没有逐句对齐，先用逐段";
+      }
+      setGroupMode(group, "off");
+    });
+  }
+
+  document.querySelectorAll("[data-read]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const story = document.getElementById(button.dataset.read);
+      const englishOnly = story.cloneNode(true);
+      englishOnly.querySelectorAll(".zh-inline").forEach((line) => line.remove());
+      speak(englishOnly.textContent, false);
+    });
+  });
+
+  document.getElementById("wc-speak").addEventListener("click", () => {
+    speak(document.getElementById("wc-word").textContent, true);
+  });
+  document.getElementById("wc-speak-example").addEventListener("click", () => {
+    speak(document.getElementById("wc-example").textContent, false);
+  });
+  document.getElementById("wc-online").addEventListener("click", () => {
+    if (currentCardKey) openOnlineCard(currentCardKey, currentCardDisplay);
+  });
+
+  document.getElementById("wc-copy").addEventListener("click", async () => {
+    const word = document.getElementById("wc-word").textContent;
+    const pos = document.getElementById("wc-pos").textContent;
+    const phonetic = document.getElementById("wc-phonetic").textContent;
+    const sense = document.getElementById("wc-sense").textContent;
+    const collocation = document.getElementById("wc-collocation").textContent;
+    const example = document.getElementById("wc-example").textContent;
+    const text = `${word}${pos ? " (" + pos + ")" : ""} ${phonetic}\n${sense}\n搭配：${collocation}\n例句：${example}`;
+    const ok = await copyText(text);
+    toast(ok ? "词卡已复制" : "复制失败，请手动选中");
+  });
+
+  const firstStory = document.querySelector(".story");
+  let storySize = 18;
+  if (firstStory) {
+    const computedSize = parseFloat(getComputedStyle(firstStory).fontSize);
+    if (Number.isFinite(computedSize)) storySize = computedSize;
+  }
+  document.getElementById("font-down").addEventListener("click", () => {
+    storySize = Math.max(16, storySize - 1);
+    document.documentElement.style.setProperty("--story-size", storySize + "px");
+  });
+  document.getElementById("font-up").addEventListener("click", () => {
+    storySize = Math.min(22, storySize + 1);
+    document.documentElement.style.setProperty("--story-size", storySize + "px");
+  });
+  document.getElementById("print-page").addEventListener("click", () => window.print());
+
+  function normalize(value) {
+    return value.toLowerCase().replace(/-/g, " ").replace(/[^a-z ]/g, "").replace(/\s+/g, " ").trim();
+  }
+
+  document.querySelectorAll("[data-check]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const box = button.closest("[data-cloze]");
+      let correct = 0;
+      let total = 0;
+      box.querySelectorAll("input[data-answer]").forEach((input) => {
+        total += 1;
+        const good = input.value.trim() !== "" && normalize(input.value) === normalize(input.dataset.answer);
+        input.classList.toggle("good", good);
+        input.classList.toggle("bad", !good && input.value.trim() !== "");
+        if (good) correct += 1;
+      });
+      const result = box.querySelector(".cloze-result");
+      result.textContent = correct + " / " + total + " 正确";
+      result.classList.add("stamp");
+      result.classList.toggle("bad", correct < total);
+    });
+  });
+
+  document.querySelectorAll("[data-reset]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const box = button.closest("[data-cloze]");
+      box.querySelectorAll("input[data-answer]").forEach((input) => {
+        input.value = "";
+        input.classList.remove("good", "bad");
+      });
+      const result = box.querySelector(".cloze-result");
+      result.textContent = "填完点检查";
+      result.classList.remove("stamp", "bad");
+    });
+  });
+
+  document.querySelectorAll("input[data-answer]").forEach((input) => {
+    input.addEventListener("input", () => {
+      input.classList.remove("good", "bad");
+    });
+  });
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (error) {
+      const helper = document.createElement("textarea");
+      helper.value = text;
+      helper.setAttribute("readonly", "");
+      helper.style.position = "fixed";
+      helper.style.opacity = "0";
+      document.body.appendChild(helper);
+      helper.select();
+      let ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch (err) {
+        ok = false;
+      }
+      helper.remove();
+      return ok;
+    }
+  }
+
+  document.querySelectorAll("[data-copy]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const textarea = document.getElementById(button.dataset.copy);
+      if (!textarea.value.trim()) {
+        toast("先写几句，再复制");
+        textarea.focus();
+        return;
+      }
+      const ok = await copyText(textarea.value);
+      toast(ok ? "已复制" : "复制失败，请手动选中");
+      if (!ok) textarea.select();
+    });
+  });
+
+  function normalizeWriting(value) {
+    return value
+      .toLowerCase()
+      .replace(/[’']/g, "'")
+      .replace(/-/g, " ")
+      .replace(/[^a-z' ]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function countSentences(value) {
+    const cleaned = value.replace(/\s+/g, " ").trim();
+    if (!cleaned) return 0;
+    return cleaned.split(/[.!?]+/).filter((part) => /[a-z]/i.test(part)).length;
+  }
+
+  document.querySelectorAll("textarea[data-targets]").forEach((textarea) => {
+    const targets = textarea.dataset.targets.split("|").map((word) => word.trim()).filter(Boolean);
+    const stats = textarea.parentElement.querySelector("[data-output-stats]");
+    const update = () => {
+      const text = " " + normalizeWriting(textarea.value) + " ";
+      const used = targets.filter((word) => text.includes(" " + normalizeWriting(word) + " "));
+      const missing = targets.filter((word) => !used.includes(word));
+      const sentences = countSentences(textarea.value);
+      stats.textContent =
+        sentences + " 句 · 已用 " + used.length + "/" + targets.length + " 个目标词" +
+        (missing.length ? " · 还差 " + missing.join("、") : " · 目标词已齐");
+      stats.classList.toggle("ready", missing.length === 0);
+    };
+    textarea.addEventListener("input", update);
+    update();
+  });
+
+  document.querySelectorAll("[data-feedback]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const textarea = document.getElementById(button.dataset.feedback);
+      const text = textarea.value.trim();
+      if (!text) {
+        toast("先写几句，再复制给 AI 批改");
+        textarea.focus();
+        return;
+      }
+      const targets = button.dataset.feedbackTargets || "";
+      const prompt =
+        "请批改下面这段英语。目标词：" + targets + "。\n" +
+        "要求：3–5 句；每个目标词的词义和搭配正确；时态一致；拼写正确。\n" +
+        "请逐条指出错误，并给一个更自然的版本，不要直接替我重写整段。\n\n" +
+        text;
+      const ok = await copyText(prompt);
+      toast(ok ? "已复制批改提示，粘贴给任意 AI 即可" : "复制失败，请手动复制");
+    });
+  });
+
+  function initWordListIPA() {
+    const table = document.querySelector(".wordlist-table");
+    if (!table || !Object.keys(PHONETICS).length) return;
+    const head = table.querySelector("thead tr");
+    if (head && !head.querySelector(".ipa-head")) {
+      const th = document.createElement("th");
+      th.className = "ipa-head";
+      th.textContent = "音标";
+      head.insertBefore(th, head.children[1]);
+    }
+    table.querySelectorAll("tbody tr").forEach((row) => {
+      if (row.querySelector(".ipa-cell")) return;
+      const button = row.querySelector(".w");
+      const key = button ? button.dataset.w : "";
+      const cell = document.createElement("td");
+      cell.className = "ipa-cell";
+      const phonetic = PHONETICS[key] || "";
+      cell.textContent = phonetic ? "/" + phonetic + "/" : "";
+      row.insertBefore(cell, row.children[1]);
+    });
+  }
+
+  const REVIEW_PREFIX = "vocab-story-review-v2:";
+  const REVIEW_KEY = REVIEW_PREFIX + SESSION_ID;
+
+  function sessionTitle() {
+    return document.title.replace(/ · 词文串学$/, "");
+  }
+
+  function localISO(date = new Date()) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return year + "-" + month + "-" + day;
+  }
+
+  function addDays(iso, days) {
+    const date = new Date(iso + "T00:00:00");
+    date.setDate(date.getDate() + days);
+    return localISO(date);
+  }
+
+  function formatDate(iso) {
+    const date = new Date(iso + "T00:00:00");
+    return date.getMonth() + 1 + " 月 " + date.getDate() + " 日";
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (ch) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    }[ch]));
+  }
+
+  function normalizeReviewState(value) {
+    if (!value || typeof value !== "object") return null;
+    if (!value.words || typeof value.words !== "object" || Array.isArray(value.words)) return null;
+    const words = {};
+    const today = localISO();
+    Object.entries(value.words).forEach(([word, item]) => {
+      if (!item || typeof item !== "object") return;
+      const stage = Number(item.stage);
+      const due = typeof item.due === "string" && /^\d{4}-\d{2}-\d{2}$/.test(item.due) ? item.due : today;
+      words[word] = {
+        stage: Number.isFinite(stage) ? Math.max(0, Math.min(3, stage)) : 0,
+        due: due < today ? today : due,
+        sense: item.sense || "",
+        ipa: item.ipa || "",
+        group: item.group || "",
+        done: item.done || "",
+      };
+    });
+    return {
+      sessionId: value.sessionId || SESSION_ID,
+      title: value.title || sessionTitle(),
+      href: value.href || location.href,
+      createdAt: typeof value.createdAt === "string" ? value.createdAt : localISO(),
+      words,
+    };
+  }
+
+  function loadReview() {
+    try {
+      const raw = localStorage.getItem(REVIEW_KEY);
+      if (raw) {
+        const normalized = normalizeReviewState(JSON.parse(raw));
+        if (normalized) {
+          saveReview(normalized);
+          return normalized;
+        }
+      }
+    } catch (error) {
+      return null;
+    }
+    return null;
+  }
+
+  function saveReview(state) {
+    const normalized = normalizeReviewState(state);
+    if (!normalized) return;
+    const json = JSON.stringify(normalized);
+    try {
+      localStorage.setItem(REVIEW_KEY, json);
+    } catch (error) {
+      /* storage may be unavailable; the queue still works for this page */
+    }
+  }
+
+  function listReviewStates() {
+    const states = [];
+    try {
+      for (let index = 0; index < localStorage.length; index += 1) {
+        const key = localStorage.key(index);
+        if (!key || !key.startsWith(REVIEW_PREFIX)) continue;
+        try {
+          const state = normalizeReviewState(JSON.parse(localStorage.getItem(key) || "null"));
+          if (state) states.push(state);
+        } catch (error) {
+          /* skip a corrupted entry, keep the rest */
+        }
+      }
+    } catch (error) {
+      /* storage unavailable */
+    }
+    return states;
+  }
+
+  function safeHref(value) {
+    try {
+      const url = new URL(value, location.href);
+      if (["http:", "https:", "file:"].includes(url.protocol)) return url.href;
+    } catch (error) {
+      /* ignore */
+    }
+    return "";
+  }
+
+  function buildReviewState() {
+    const today = localISO();
+    const words = {};
+    document.querySelectorAll(".wordlist-table .w").forEach((button) => {
+      const word = button.dataset.base || button.dataset.w;
+      const info = GLOSSARY[button.dataset.w] || GLOSSARY[word] || {};
+      if (words[word]) return;
+      words[word] = {
+        word: button.textContent.trim(),
+        stage: 0,
+        due: addDays(today, 2),
+        sense: info.sense || "",
+        ipa: PHONETICS[word] || "",
+        group: info.group || "",
+      };
+    });
+    return {
+      sessionId: SESSION_ID,
+      title: sessionTitle(),
+      href: location.href,
+      createdAt: today,
+      words,
+    };
+  }
+
+  function icsEscape(value) {
+    return String(value)
+      .replace(/\\/g, "\\\\")
+      .replace(/\r?\n/g, "\\n")
+      .replace(/,/g, "\\,")
+      .replace(/;/g, "\\;");
+  }
+
+  function downloadReviewICS(state) {
+    if (!state) return;
+    const title = state.title || sessionTitle();
+    const start = state.createdAt || localISO();
+    const today = localISO();
+    const base = start < today ? today : start;
+    const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+    const events = [[3, 2], [7, 6], [14, 13]].map(([day, offset]) => {
+      const date = addDays(base, offset).replace(/-/g, "");
+      return [
+        "BEGIN:VEVENT",
+        "UID:" + SESSION_ID + "-day" + day + "@vocab-story",
+        "DTSTAMP:" + stamp,
+        "DTSTART;VALUE=DATE:" + date,
+        "SUMMARY:" + icsEscape("vocab-story 复习：" + title + "（Day " + day + "）"),
+        "DESCRIPTION:" + icsEscape("打开课程页面复习：" + location.href),
+        "END:VEVENT",
+      ].join("\r\n");
+    }).join("\r\n");
+    const body = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//vocab-story//review//EN",
+      "CALSCALE:GREGORIAN",
+      events,
+      "END:VCALENDAR",
+      "",
+    ].join("\r\n");
+    const blob = new Blob([body], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "vocab-story-review.ics";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast("已导出日历；用日历 App 打开即可提醒");
+  }
+
+  function renderOtherReviews() {
+    const el = document.getElementById("rq-other");
+    if (!el) return;
+    const today = localISO();
+    const due = listReviewStates()
+      .filter((state) => state.sessionId !== SESSION_ID)
+      .map((state) => ({
+        state,
+        count: Object.values(state.words).filter(
+          (item) => item.stage < 3 && item.due && item.due <= today
+        ).length,
+      }))
+      .filter((item) => item.count > 0);
+    el.innerHTML = "";
+    if (!due.length) {
+      el.hidden = true;
+      return;
+    }
+    el.hidden = false;
+    const label = document.createElement("strong");
+    label.textContent = "其他课程到期：";
+    el.append(label);
+    due.forEach(({ state, count }, index) => {
+      if (index) el.append(document.createTextNode(" · "));
+      const href = safeHref(state.href);
+      if (href) {
+        const link = document.createElement("a");
+        link.href = href;
+        link.textContent = state.title;
+        el.append(link);
+      } else {
+        el.append(document.createTextNode(state.title));
+      }
+      el.append(document.createTextNode("（" + count + " 词）"));
+    });
+  }
+
+  function initReviewQueue() {
+    const joinButton = document.getElementById("rq-join");
+    const resetButton = document.getElementById("rq-reset");
+    const icsButton = document.getElementById("rq-ics");
+    const statusEl = document.getElementById("rq-status");
+    const dueEl = document.getElementById("rq-due");
+    const outputEl = document.getElementById("rq-output");
+    const outputWordsEl = document.getElementById("rq-output-words");
+    const outputText = document.getElementById("rq-text");
+    let reviewState = loadReview();
+
+    function renderReview() {
+      if (!reviewState) {
+        joinButton.hidden = false;
+        if (icsButton) icsButton.hidden = true;
+        statusEl.textContent = "还没有加入。加入后按 Day 3 / 7 / 14 复习这 " + TARGET_COUNT + " 个词；到期词会显示在这里，可导出日历提醒。";
+        dueEl.innerHTML = "";
+        outputEl.hidden = true;
+        renderOtherReviews();
+        return;
+      }
+
+      joinButton.hidden = true;
+      if (icsButton) icsButton.hidden = false;
+      const today = localISO();
+      const entries = Object.entries(reviewState.words);
+      const undone = entries.filter(([, item]) => item.stage < 3);
+      const due = undone.filter(([, item]) => item.due && item.due <= today);
+      const nextDue = undone.map(([, item]) => item.due).filter(Boolean).sort()[0];
+
+      const batch = due.slice(0, 5);
+      if (due.length) {
+        statusEl.textContent =
+          "今天有 " + due.length + " 个词到期。" +
+          (due.length > batch.length
+            ? "先复习这 " + batch.length + " 个，完成后再来一批。"
+            : "先回忆，再看答案。");
+      } else if (nextDue) {
+        statusEl.textContent = "今天没有到期词。下次复习：" + formatDate(nextDue) + "。";
+      } else {
+        statusEl.textContent = "这一轮复习完成了。";
+      }
+
+      dueEl.innerHTML = "";
+      batch.forEach(([word, item]) => {
+        const display = item.word || word;
+        const row = document.createElement("div");
+        row.className = "rq-item";
+        row.innerHTML =
+          '<span class="rq-sense">' + escapeHtml(item.sense || display) + "</span>" +
+          '<span class="rq-group">' + escapeHtml(item.group || "") + "</span>" +
+          '<span class="rq-answer" hidden><strong>' + escapeHtml(display) + "</strong> " +
+          '<span class="ipa">' + (item.ipa ? "/" + escapeHtml(item.ipa) + "/" : "") + "</span></span>" +
+          '<span class="rq-actions">' +
+          '<button class="btn ghost" data-rq-reveal>显示答案</button>' +
+          '<button class="btn" data-rq-good hidden>记住了</button>' +
+          '<button class="btn ghost" data-rq-again hidden>还没记住</button>' +
+          "</span>";
+
+        const answer = row.querySelector(".rq-answer");
+        const reveal = row.querySelector("[data-rq-reveal]");
+        const good = row.querySelector("[data-rq-good]");
+        const again = row.querySelector("[data-rq-again]");
+
+        reveal.addEventListener("click", () => {
+          answer.hidden = false;
+          reveal.hidden = true;
+          good.hidden = false;
+          again.hidden = false;
+        });
+
+        good.addEventListener("click", () => {
+          const stage = item.stage;
+          if (stage >= 2) {
+            item.stage = 3;
+            item.done = today;
+          } else {
+            item.stage = stage + 1;
+            item.due = addDays(today, stage === 0 ? 4 : 7);
+          }
+          saveReview(reviewState);
+          renderReview();
+          toast(stage >= 2 ? "这个词完成了 Day 14 复习" : "已排到 " + formatDate(item.due));
+        });
+
+        again.addEventListener("click", () => {
+          item.due = addDays(today, 1);
+          saveReview(reviewState);
+          renderReview();
+          toast("明天再见");
+        });
+
+        dueEl.appendChild(row);
+      });
+
+      const outputWords = batch.slice(0, 5).map(([word, item]) => item.word || word);
+      outputEl.hidden = outputWords.length === 0;
+      outputWordsEl.textContent = outputWords.join(", ");
+      renderOtherReviews();
+    }
+
+    joinButton.addEventListener("click", () => {
+      reviewState = buildReviewState();
+      saveReview(reviewState);
+      renderReview();
+      toast("已加入：Day 3 / 7 / 14 到期；可导出日历提醒");
+    });
+
+    if (icsButton) {
+      icsButton.addEventListener("click", () => downloadReviewICS(reviewState));
+    }
+
+    resetButton.addEventListener("click", () => {
+      if (!window.confirm("清空本课复习计划？到期记录会删除。")) return;
+      try {
+        localStorage.removeItem(REVIEW_KEY);
+      } catch (error) {
+        /* ignore */
+      }
+      reviewState = null;
+      renderReview();
+      toast("本课复习计划已清空");
+    });
+
+    document.getElementById("rq-copy").addEventListener("click", async () => {
+      if (!outputText.value.trim()) {
+        toast("先写几句，再复制");
+        outputText.focus();
+        return;
+      }
+      const ok = await copyText(outputText.value);
+      toast(ok ? "已复制" : "复制失败，请手动选中");
+    });
+
+    renderReview();
+  }
+
+  document.querySelectorAll(".story .w").forEach((el) => el.classList.add("target"));
+  initTranslations();
+  wrapStoryWords();
+  initWordListIPA();
+  initReviewQueue();
+  updateProgress();
+</script>
+</body>
+</html>

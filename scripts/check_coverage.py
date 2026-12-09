@@ -8,7 +8,7 @@ Checks:
 - a session has the required sections
 - every target word has a coverage-table row
 - form changes are logged in the form-adjustment table
-- every target word appears in a retrieval task (cloze/recall/output/correction),
+- every target word appears in a retrieval task (cloze/recall/output),
   not only in the story or coverage table; phrases only appearing inside a longer
   target phrase are reported (gate with --require-practice)
 
@@ -118,6 +118,33 @@ def parse_words(path: str | Path) -> list[str]:
     return words
 
 
+IRREGULAR.update({
+    "catch": ["catches", "caught", "catching"],
+    "teach": ["teaches", "taught", "teaching"],
+    "throw": ["throws", "threw", "thrown", "throwing"],
+    "sell": ["sells", "sold", "selling"],
+    "win": ["wins", "won", "winning"],
+    "sleep": ["sleeps", "slept", "sleeping"],
+    "fight": ["fights", "fought", "fighting"],
+    "buy": ["buys", "bought", "buying"],
+    "spend": ["spends", "spent", "spending"],
+    "send": ["sends", "sent", "sending"],
+    "build": ["builds", "built", "building"],
+    "break": ["breaks", "broke", "broken", "breaking"],
+    "choose": ["chooses", "chose", "chosen", "choosing"],
+    "drive": ["drives", "drove", "driven", "driving"],
+    "eat": ["eats", "ate", "eaten", "eating"],
+    "fall": ["falls", "fell", "fallen", "falling"],
+    "forget": ["forgets", "forgot", "forgotten", "forgetting"],
+    "hit": ["hits", "hitting"],
+    "hurt": ["hurts", "hurting"],
+    "quit": ["quits", "quitting"],
+    "shut": ["shuts", "shutting"],
+    "cost": ["costs", "costing"],
+    "cut": ["cuts", "cutting"],
+})
+
+
 def _plural(word: str) -> list[str]:
     out: list[str] = []
     if word.endswith(("s", "x", "z", "ch", "sh")):
@@ -186,7 +213,7 @@ def _comparative(word: str) -> list[str]:
     return out
 
 
-def variants(word: str) -> list[str]:
+def variants(word: str, allow_comparative: bool = False, extra_forms: list[str] | None = None) -> list[str]:
     base = normalize(word)
     if not base:
         return []
@@ -197,7 +224,10 @@ def variants(word: str) -> list[str]:
     out.update(_plural(base))
     out.update(_past(base))
     out.update(_ing(base))
-    out.update(_comparative(base))
+    if allow_comparative:
+        out.update(_comparative(base))
+    if extra_forms:
+        out.update(normalize(form) for form in extra_forms if normalize(form))
     return sorted(out, key=lambda x: (len(x), x))
 
 
@@ -207,9 +237,10 @@ def _pattern(phrase: str) -> re.Pattern[str]:
     return re.compile(rf"(?<![A-Za-z]){body}(?![A-Za-z])", re.IGNORECASE)
 
 
-def find_matches(text: str, word: str) -> list[tuple[int, int, str]]:
+def find_matches(text: str, word: str, allow_comparative: bool = False, extra_forms: list[str] | None = None) -> list[tuple[int, int, str]]:
+    text = text.replace("’", "'")
     matches: list[tuple[int, int, str]] = []
-    for variant in variants(word):
+    for variant in variants(word, allow_comparative, extra_forms):
         for m in _pattern(variant).finditer(text):
             matches.append((m.start(), m.end(), m.group(0)))
     matches.sort(key=lambda x: (x[0], -(x[1] - x[0])))
@@ -258,25 +289,54 @@ def extract_micro_context(session_text: str) -> str:
 
 
 def extract_practice_text(session_text: str) -> str:
-    marker = "**学习任务：**"
-    if marker not in session_text:
+    """Only the parts that require the learner to produce a target.
+
+    Cloze/recall answers and the output word list count. Correction prompts,
+    correction answers, and the output model answer do not: a target appearing
+    as a prop or in a model answer is not retrieval.
+    """
+    if "**学习任务：**" not in session_text:
         return ""
-    chunks = []
-    for rest in session_text.split(marker)[1:]:
-        ends = []
-        for end_marker in ["**复习建议：**", "## 单词总表", "## 形式调整说明", "## 质量自检"]:
-            pos = rest.find(end_marker)
-            if pos != -1:
-                ends.append(pos)
-        chunks.append(rest[: min(ends)].strip() if ends else rest.strip())
-    return "\n\n".join(chunks)
+    chunks: list[str] = []
+    for rest in session_text.split("**学习任务：**")[1:]:
+        task = rest.split("**答案：**", 1)[0]
+        for output in re.finditer(r"(?m)^(?:###\s*)?3\.\s*输出[^\n]*", task):
+            end = len(task)
+            for marker in ("\n###", "**答案：**"):
+                pos = task.find(marker, output.end())
+                if pos != -1:
+                    end = min(end, pos)
+            section = task[output.start():end]
+            chunks.extend(re.findall(r"`([^`]+)`", section))
+    for rest in session_text.split("**答案：**")[1:]:
+        answers = re.split(r"\n\*\*|\n## ", rest, maxsplit=1)[0]
+        for label in ("完形", "回忆"):
+            match = re.search(rf"- {label}：(.*?)(?=\n- [^\n]+：|\Z)", answers, re.S)
+            if match:
+                chunks.append(match.group(1))
+    return "\n".join(chunks)
 
 
-def practice_gaps(words: list[str], practice_text: str) -> tuple[list[str], list[str]]:
+def practice_gaps(
+    words: list[str],
+    practice_text: str,
+    pos_map: dict[str, str] | None = None,
+    form_map: dict[str, set[str]] | None = None,
+) -> tuple[list[str], list[str]]:
     """Return (missing from practice, only present inside a longer target phrase)."""
     if not practice_text:
         return list(words), []
-    all_matches = {word: find_matches(practice_text, word) for word in words}
+    pos_map = pos_map or {}
+    form_map = form_map or {}
+    all_matches = {
+        word: find_matches(
+            practice_text,
+            word,
+            allows_comparative(pos_map.get(normalize(word), "")),
+            sorted(form_map.get(normalize(word), set())),
+        )
+        for word in words
+    }
     missing = [word for word in words if not all_matches[word]]
     phrase_only: list[str] = []
     for word in words:
@@ -341,6 +401,80 @@ def extract_recycled_words(session_text: str, current_words: list[str]) -> list[
     return out
 
 
+def numbered_questions(task_block: str, label: str) -> list[str]:
+    match = re.search(
+        rf"(?ms)^###\s*\d+\.\s*{label}.*?\n(.*?)(?=^###\s|\Z)", task_block
+    )
+    if not match:
+        return []
+    return re.findall(r"(?m)^\s*(\d+)\.\s", match.group(1))
+
+
+def numbered_answers(answers_block: str, label: str) -> list[str]:
+    match = re.search(rf"- {label}：(.*?)(?=\n- [^\n]+：|\Z)", answers_block, re.S)
+    if not match:
+        return []
+    return re.findall(r"(?:^|\s)(\d+)\.\s*", match.group(1))
+
+
+def numbered_answer_texts(answers_block: str, label: str) -> list[str]:
+    match = re.search(rf"- {label}：(.*?)(?=\n- [^\n]+：|\Z)", answers_block, re.S)
+    if not match:
+        return []
+    parts = re.split(r"(?:^|\s)\d+\.\s*", match.group(1))
+    return [part.strip(" .;") for part in parts if part.strip(" .;")]
+
+
+def valid_answer_text(
+    text: str,
+    words: list[str],
+    form_map: dict[str, set[str]],
+    extra_words: list[str] | None = None,
+) -> bool:
+    key = normalize(text)
+    if not key:
+        return False
+    allowed = list(words) + list(extra_words or [])
+    if key in {normalize(word) for word in allowed}:
+        return True
+    return any(key in form_map.get(normalize(word), set()) for word in allowed)
+
+
+def output_shape(task_block: str) -> tuple[list[str], int, int, int]:
+    match = re.search(
+        r"(?ms)^###\s*\d+\.\s*输出.*?\n(.*?)(?=^###\s|\Z)", task_block
+    )
+    if not match:
+        return [], 0, 0, 0
+    section = match.group(1)
+    quoted = re.findall(r"`([^`]+)`", section)
+    candidate = max(quoted, key=lambda value: (value.count(","), len(value))) if quoted else ""
+    words = [part.strip() for part in candidate.split(",") if part.strip()]
+    stated = re.search(r"用下面\s*(\d+)\s*(?:[–\-~到至]\s*(\d+))?\s*个词", section)
+    if stated:
+        low = int(stated.group(1))
+        high = int(stated.group(2) or stated.group(1))
+    else:
+        low, high = 3, 5
+    return words, low, high, len(words)
+
+
+def extract_pos_map(session_text: str) -> dict[str, str]:
+    rows = extract_table_rows(session_text, "## 单词总表")
+    out: dict[str, str] = {}
+    for row in rows[1:]:
+        if len(row) >= 2:
+            key = normalize(row[0])
+            if key:
+                out[key] = row[1].strip()
+    return out
+
+
+def allows_comparative(pos: str) -> bool:
+    value = pos.lower()
+    return "adj" in value or "形容词" in value
+
+
 def analyze(
     words: list[str],
     body: str,
@@ -354,13 +488,39 @@ def analyze(
     tokens = WORD_RE.findall(body)
     total_words = len(tokens)
     coverage_text = body + "\n" + micro_context
+    pos_map: dict[str, str] = {}
+    form_map: dict[str, set[str]] = {}
+    rows: list[list[str]] = []
+    adjust_rows: list[list[str]] = []
+    if session_text is not None:
+        pos_map = extract_pos_map(session_text)
+        rows = extract_table_rows(session_text, "**覆盖表：**")
+        for row in rows[1:]:
+            if len(row) >= 2:
+                key = normalize(row[0])
+                if key:
+                    form_map.setdefault(key, set()).add(normalize(row[1]))
+        adjust_rows = extract_table_rows(session_text, "## 形式调整说明")
+        for row in adjust_rows[1:]:
+            if len(row) >= 2:
+                key = normalize(row[0])
+                if key:
+                    form_map.setdefault(key, set()).add(normalize(row[1]))
+    if session_text is not None and not recycled:
+        recycled = extract_recycled_words(session_text, words)
+    recycled = recycled or []
     results: list[dict[str, Any]] = []
     total_target_occurrences = 0
+    total_target_tokens = 0
 
     for word in words:
-        body_matches = find_matches(body, word)
-        coverage_matches = find_matches(coverage_text, word)
+        allow_comparative = allows_comparative(pos_map.get(normalize(word), ""))
+        extra_forms = sorted(form_map.get(normalize(word), set()))
+        body_matches = find_matches(body, word, allow_comparative, extra_forms)
+        coverage_matches = find_matches(coverage_text, word, allow_comparative, extra_forms)
+        token_count = sum(len(match[2].split()) for match in body_matches)
         total_target_occurrences += len(body_matches)
+        total_target_tokens += token_count
         forms = sorted({m[2] for m in coverage_matches})
         exact = any(normalize(m[2]) == normalize(word) for m in coverage_matches)
         results.append(
@@ -368,6 +528,7 @@ def analyze(
                 "word": word,
                 "count": len(coverage_matches),
                 "body_count": len(body_matches),
+                "token_count": token_count,
                 "in_micro_context": bool(coverage_matches) and not body_matches,
                 "forms": forms,
                 "exact": exact,
@@ -379,17 +540,19 @@ def analyze(
     current_keys = {normalize(w) for w in words}
     recycled_results: list[dict[str, Any]] = []
     recycled_occurrences = 0
+    recycled_tokens = 0
     for word in recycled:
         key = normalize(word)
         if not key or key in current_keys:
             continue
         body_matches = find_matches(body, word)
         recycled_occurrences += len(body_matches)
+        recycled_tokens += sum(len(match[2].split()) for match in body_matches)
         recycled_results.append({"word": word, "body_count": len(body_matches)})
 
-    density = (total_target_occurrences / total_words) if total_words else 0.0
+    density = (total_target_tokens / total_words) if total_words else 0.0
     density_with_recycled = (
-        (total_target_occurrences + recycled_occurrences) / total_words
+        (total_target_tokens + recycled_tokens) / total_words
         if total_words
         else 0.0
     )
@@ -402,21 +565,61 @@ def analyze(
     form_unlogged: list[str] = []
     practice_missing: list[str] = []
     practice_phrase_only: list[str] = []
+    practice_answer_mismatch: list[str] = []
+    practice_answer_invalid: list[str] = []
+    practice_output_count: list[str] = []
+    practice_output_unknown: list[str] = []
     if session_text is not None:
         practice_text = extract_practice_text(session_text)
-        practice_missing, practice_phrase_only = practice_gaps(words, practice_text)
+        practice_missing, practice_phrase_only = practice_gaps(words, practice_text, pos_map, form_map)
+        for rest in session_text.split("**学习任务：**")[1:]:
+            task = rest.split("**答案：**", 1)[0]
+            answers = rest.split("**答案：**", 1)[1] if "**答案：**" in rest else ""
+            answers = re.split(r"\n\*\*|\n## ", answers, maxsplit=1)[0]
+            for label in ("完形", "回忆"):
+                questions = numbered_questions(task, label)
+                answer_numbers = numbered_answers(answers, label)
+                if not questions:
+                    practice_answer_mismatch.append(f"{label}: missing task")
+                elif questions != answer_numbers:
+                    practice_answer_mismatch.append(
+                        f"{label}: questions {questions or 'none'} / answers {answer_numbers or 'none'}"
+                    )
+                for answer_text in numbered_answer_texts(answers, label):
+                    if not valid_answer_text(answer_text, words, form_map, recycled):
+                        practice_answer_invalid.append(f"{label}: {answer_text}")
+            output_words, low, high, actual = output_shape(task)
+            if not output_words:
+                practice_output_count.append("output task missing or has no word list")
+            elif actual < 3 or actual > 5 or not (low <= actual <= high):
+                practice_output_count.append(
+                    f"output has {actual} words; allowed 3-5 (stated {low}-{high})"
+                )
+            known_output = {normalize(word) for word in list(words) + list(recycled)}
+            for forms in form_map.values():
+                known_output.update(forms)
+            for output_word in output_words:
+                if normalize(output_word) not in known_output:
+                    practice_output_unknown.append(output_word)
         structure_missing = [s for s in REQUIRED_SECTIONS if s not in session_text]
-        rows = extract_table_rows(session_text, "**覆盖表：**")
+        if require_practice and "**复习记录：**" not in session_text:
+            structure_missing.append("**复习记录：**")
         table_words = {normalize(row[0]) for row in rows if row and row[0]}
         table_missing = [w for w in words if normalize(w) not in table_words]
 
         if form_changed:
-            adjust_rows = extract_table_rows(session_text, "## 形式调整说明")
             logged = {normalize(row[0]) for row in adjust_rows if row and row[0]}
             form_unlogged = [w for w in form_changed if normalize(w) not in logged]
 
     density_ok = min_density <= density <= max_density if total_words else False
-    practice_ok = not practice_missing and not practice_phrase_only
+    practice_ok = (
+        not practice_missing
+        and not practice_phrase_only
+        and not practice_answer_mismatch
+        and not practice_answer_invalid
+        and not practice_output_count
+        and not practice_output_unknown
+    )
     passed = (
         not missing
         and density_ok
@@ -434,9 +637,11 @@ def analyze(
         "density_range": [min_density, max_density],
         "total_words": total_words,
         "target_occurrences": total_target_occurrences,
+        "target_tokens": total_target_tokens,
         "density_with_recycled": round(density_with_recycled, 4),
         "recycled": recycled_results,
         "recycled_occurrences": recycled_occurrences,
+        "recycled_tokens": recycled_tokens,
         "missing": missing,
         "form_changed": form_changed,
         "form_unlogged": form_unlogged,
@@ -444,6 +649,10 @@ def analyze(
         "table_missing": table_missing,
         "practice_missing": practice_missing,
         "practice_phrase_only": practice_phrase_only,
+        "practice_answer_mismatch": practice_answer_mismatch,
+        "practice_answer_invalid": practice_answer_invalid,
+        "practice_output_count": practice_output_count,
+        "practice_output_unknown": practice_output_unknown,
         "words": results,
     }
 
@@ -460,7 +669,7 @@ def print_human(report: dict[str, Any]) -> None:
         f"Density: {report['density'] * 100:.2f}% "
         f"(target {lo * 100:.1f}%-{hi * 100:.1f}%)"
     )
-    print(f"Words: {report['total_words']}; target occurrences: {report['target_occurrences']}")
+    print(f"Words: {report['total_words']}; target occurrences: {report['target_occurrences']}; target tokens: {report['target_tokens']}")
     recycled_used = [r["word"] for r in report["recycled"] if r["body_count"]]
     if recycled_used:
         print("Recycled: " + ", ".join(recycled_used))
@@ -581,6 +790,11 @@ She wandered through the **laid-back ancient town** and felt **laid-back**.
 **学习任务：**
 1. 完形：She loved the ____ ancient town.
 2. 回忆：用 laid-back ancient town 写一句。
+**答案：**
+- 完形：laid-back ancient town
+- 回忆：laid-back ancient town
+**复习记录：**
+| Day | 日期 | 任务 | 完成 |
 """
     missing, phrase_only = practice_gaps(
         ["laid-back ancient town", "laid-back"], extract_practice_text(practice_session)

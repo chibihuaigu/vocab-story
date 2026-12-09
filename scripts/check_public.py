@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKIP_DIRS = {".git", "__pycache__", ".venv", "private", "tmp"}
+SKIP_DIRS = {".git", "__pycache__", ".venv", "private", "tmp", "spike", ".playwright-mcp"}
 SKIP_FILES = {"HANDOFF.md", "scripts/check_public.py"}
 TEXT_SUFFIXES = {
     ".md", ".py", ".txt", ".yml", ".yaml", ".json",

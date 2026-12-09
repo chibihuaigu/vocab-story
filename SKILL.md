@@ -55,7 +55,7 @@ If the list is huge, ask for priority or split it. Do not silently drop words.
 5. **Deterministic checks before delivery.** If code execution and file access are available, run the coverage script. If not, do the manual coverage table and say so. Never claim a script ran when it did not.
 6. **Preserve terms.** Professional terms keep their exact form. If grammar requires inflection, restructure the sentence and log the change.
 7. **Only target words are new.** Non-target words stay at or below the learner's level. Proper nouns and concrete scene nouns may be slightly above if the context makes them inferable; abstract, functional, and collocation words may not.
-8. **The goal is productive use.** The session succeeds when the learner can use the target words in a new context, not when the story is finished.
+8. **The goal is productive use.** The session succeeds when the learner can use the **core output words** in a new context and has retrieved every target at least once; not every target has to be produced in one output task.
 
 ## Priority order
 
@@ -89,7 +89,7 @@ If a natural sentence needs an over-level non-target word, change the sentence o
   - **B — usable but narrow:** mid-frequency (roughly 5,000–10,000), or common in a specific domain/exam/register (academic, business, medical, regional, formal, informal/slang); or a secondary but current sense. Keep it, add a note and one more common alternative, and do not block.
   - **C — not recommended:** archaic/obsolete/rare/invented/nonstandard spelling/Chinglish/wrong sense/offensive; or a common word whose requested sense is dated. Pause, propose a replacement, and wait for confirmation.
   - **D — unconfirmed:** spelling/gloss uncertain, proper noun, sensitive term, or sources conflict. Ask; do not guess.
-  A word can be common but below the learner's target level; mark that separately as `below target`, not as C. The bands are rough, not cutoffs. Use current learner-dictionary labels (archaic/obsolete/rare/dated/formal/informal) and, when available, a frequency source (e.g. Datamuse, COCA/BNC, Google Ngram); if they conflict, mark D. Offline/Lite: say frequency was not verified and use D when unsure. Record only B/C/D and `below target` under `## 输入检查`. If any C/D appears, stop before Step 1 and ask; do not generate the session until confirmed.
+  Decision order: form/sense first, then the learner's goal/domain/register, then frequency. A word can be common but below the learner's target level; mark that separately as `below target`, not as C. The bands are rough, not cutoffs. Use current learner-dictionary labels (archaic/obsolete/rare/dated/formal/informal) and, when available, a frequency source (e.g. Datamuse, COCA/BNC, Google Ngram); if they conflict, mark D. Offline/Lite: say frequency was not verified and use D when unsure. Record only B/C/D and `below target` under `## 输入检查`. If any C/D appears, stop before Step 1 and ask; do not generate the session until confirmed.
 - **Senses:** If the user supplies a Chinese gloss, that sense is authoritative. If no gloss, use the most common/tested sense for the level. Default to **one sense per episode**. Allow a second sense only when the word has two high-value senses, the learner is B2+, and the two senses can appear in separate, clear contexts; log both rows. More than two senses: split into another episode or use a sense card.
 - Flag form conflicts: inflection is allowed; derivation is not (e.g. `decide → decision` changes the word).
 - If the list contains both a base form and a derived form, treat them as separate words and note the relationship.
@@ -127,7 +127,7 @@ Build a coverage table with these columns:
 - `Location` must point to an actual paragraph or sentence, not “used”.
 - Every target word must appear in the main story or in a micro-context.
 - If a word is not in the main story, write a micro-context and mark it clearly.
-- If a word is used in two senses, give it two rows with different `Location` and `Sense in context` values.
+- If a word is used in two senses, give it two rows with different `Location` and `Sense in context` values. Each logged sense needs its own retrieval cue (cloze/recall) or an output list that names the sense; word-level coverage alone is not enough.
 - In `full` mode, run:
 
 ```bash
@@ -149,14 +149,14 @@ For each group:
 
 - 5 cloze questions using sentences from the story.
 - 3 recall questions: Chinese cue → English target.
-- 1 output task: use 5 target words to write 3–5 sentences about the learner's own life or work.
+- 1 output task: use 3–5 target words (5 default; 3–4 for hard/abstract sets) to write 3–5 sentences about the learner's own life or work.
 - Optional: 3 incorrect sentences to correct.
 
-**Retrieval coverage is mandatory:** every target word must appear in at least one retrieval task (cloze, recall, output, or correction). Appearing in the story and coverage table is not enough. With 8–10 words and 5 cloze items, the remaining words must be covered by recall, output, or correction.
+**Retrieval coverage is mandatory:** every target word must be produced in at least one retrieval task — a cloze blank, a recall answer, or the output word list. Appearing in the story, coverage table, correction prompt/answer, or model answer is not enough. With 8–10 words and 5 cloze items, the remaining words must be covered by recall or output.
 
 A phrase target must not hide only inside a longer phrase. If the list has both `laid-back` and `laid-back ancient town`, `laid-back` needs its own retrieval point.
 
-The output task is the success criterion, not an optional extra: the learner should be able to use 5 target words in 3–5 sentences. Give a checkable rubric: all 5 target words with the right sense; 3–5 connected sentences; collocations, tense, and spelling clean. When the environment supports it, offer a “copy for AI feedback” prompt.
+The output task is the productive-use check, not an optional extra: the learner should be able to use 3–5 target words (5 default; 3–4 for hard/abstract sets) in 3–5 sentences. Give a checkable rubric: all chosen target words with the right sense; 3–5 connected sentences; collocations, tense, and spelling clean. All other targets must still be retrieved somewhere in the session. When the environment supports it, offer a “copy for AI feedback” prompt.
 
 Put all answers at the end of the group, not immediately after each question.
 
@@ -186,7 +186,7 @@ Before delivering, verify:
 - [ ] Terms are not inflected.
 - [ ] Translation is accurate and paragraph-aligned.
 - [ ] Exercises are answerable and answers are unambiguous.
-- [ ] The output task is answerable: the learner can use 5 words in 3–5 sentences.
+- [ ] The output task is answerable: the learner can use 3–5 words (5 default; 3–4 for hard sets) in 3–5 sentences.
 - [ ] The output task has a checkable rubric (target senses, sentence count/flow, collocation, tense, spelling).
 - [ ] Every target appears in a retrieval task, not only in the story or coverage table; no phrase target hides only inside a longer phrase.
 
@@ -283,7 +283,7 @@ Rules:
 - **Missing words.** The model writes a good story but drops 2–3 words. The coverage table and script catch this.
 - **Word salad.** Too many target words per sentence. Reduce density or split the episode.
 - **Target words only in the title/table.** The story body must contain them.
-- **Practice gap.** A word appears in the story but never in a retrieval task, so the learner never has to produce it. Cover every word across cloze, recall, output, and correction.
+- **Practice gap.** A word appears in the story but never in a retrieval task, so the learner never has to produce it. Cover every word across cloze blanks, recall answers, and the output word list. Correction prompts/answers and model answers do not count.
 - **Over-inflection.** `decide → decision` is not a form change; it is a different word.
 - **Dictionary dump.** Do not list every sense. List the sense used in the story and one collocation.
 - **Translation too early.** Put it after a divider; encourage reading English first.

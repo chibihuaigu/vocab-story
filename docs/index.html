@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>vocab-story / 词文串学</title>
+  <style>
+    :root {
+      --paper: #f6f1e7;
+      --paper-2: #efe7d8;
+      --ink: #20251f;
+      --muted: #6b7168;
+      --accent: #2f6b5b;
+      --line: rgba(32, 37, 31, .16);
+      --highlight: #f4df8f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      line-height: 1.7;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 64px 24px 80px; }
+    .eyebrow { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+    h1 { font-family: Georgia, "Songti SC", serif; font-size: clamp(42px, 8vw, 82px); line-height: .98; letter-spacing: -.03em; margin: 12px 0 18px; font-weight: 500; }
+    h1 em { font-style: normal; background: linear-gradient(transparent 62%, var(--highlight) 62%); }
+    .sub { font-size: 20px; color: var(--muted); max-width: 640px; margin: 0 0 32px; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 28px 0 42px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 11px 18px; border: 1px solid var(--ink); color: var(--ink); text-decoration: none; border-radius: 2px; font-size: 14px; }
+    .btn.primary { background: var(--ink); color: var(--paper); }
+    .btn:hover { opacity: .82; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); margin: 42px 0; }
+    .card { background: var(--paper); padding: 22px; }
+    .card h2 { font-size: 15px; margin: 0 0 8px; font-weight: 600; }
+    .card p { font-size: 13px; color: var(--muted); margin: 0; }
+    .note { border-left: 3px solid var(--accent); padding: 4px 0 4px 16px; color: var(--muted); font-size: 13px; margin: 36px 0; }
+    code { background: var(--paper-2); padding: 2px 5px; border-radius: 2px; font-size: .9em; }
+    footer { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 18px; font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    a { color: var(--accent); }
+    @media (max-width: 680px) {
+      .wrap { padding-top: 40px; }
+      .grid { grid-template-columns: 1fr; }
+      h1 { font-size: 52px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="eyebrow">vocab-story · 词文串学</div>
+    <h1>把词表，变成<em>一课</em>。</h1>
+    <p class="sub">故事、翻译、覆盖核对、完形、回忆、输出、间隔复习。不是一篇“包含单词的文章”，而是一次能做完的学习闭环。</p>
+
+    <div class="actions">
+      <a class="btn primary" href="demo.html">看一节成品</a>
+      <a class="btn" href="https://github.com/chibihuaigu/vocab-story">GitHub</a>
+    </div>
+
+    <section class="grid">
+      <div class="card">
+        <h2>每个词都被核对</h2>
+        <p>漏词、密度、结构、检索任务都由脚本检查；不靠“看起来写了”。</p>
+      </div>
+      <div class="card">
+        <h2>不是只给故事</h2>
+        <p>完形、回忆、输出、改错和 Day 3/7/14 复习队列，读完就能练。</p>
+      </div>
+      <div class="card">
+        <h2>能落到 HTML</h2>
+        <p>目标词卡、IPA、逐段/逐句中文、点词查义、复习日历，手机也能读。</p>
+      </div>
+    </section>
+
+    <p class="note">
+      示例课：<strong>Daily 10 · 日常 10 词</strong>。页面里的“加入复习计划”会按课程分开保存，并可导出 <code>.ics</code> 日历。
+      这是一个开源 agent skill；安装和使用见 <a href="https://github.com/chibihuaigu/vocab-story#readme">README</a>。
+    </p>
+
+    <footer>
+      <span>vocab-story · MIT</span>
+      <span>示例由 <code>tests/real/current-daily-10.md</code> 生成</span>
+    </footer>
+  </main>
+</body>
+</html>

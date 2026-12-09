@@ -8,3 +8,5 @@ tests/tmp/
 HANDOFF.md
 .env
 private/
+.playwright-mcp/
+spike/

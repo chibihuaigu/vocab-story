@@ -2,6 +2,21 @@
 
 > 水平假设：B2。非目标词控制在 B2 及以下；目标词是唯一的新词。
 
+## 输入检查
+
+| 原词 | 判定 | 问题/依据 | 建议 | 是否采用 |
+|---|---|---|---|---|
+| ubiquitous | B 可用但偏窄 | 学术/正式高频，日常低频 | 保留，注明学术（更常用：widespread） | 是 |
+| meticulous | B 可用但偏窄 | 中频，正式/书面常见 | 保留，注明正式（更常用：careful） | 是 |
+| pragmatic | B 可用但偏窄 | 学术/职场常见，日常低频 | 保留，注明学术（更常用：practical） | 是 |
+| resilient | B 可用但偏窄 | 中频，书面/心理语境常见 | 保留，注明语境（更常用：able to bounce back） | 是 |
+| ambiguous | B 可用但偏窄 | 学术/正式常见 | 保留，注明正式（更常用：unclear） | 是 |
+| consensus | B 可用但偏窄 | 学术/职场常见 | 保留，注明正式（更常用：agreement） | 是 |
+| advocate | B 可用但偏窄 | 正式/公共议题常见 | 保留，注明正式（更常用：support） | 是 |
+| mitigate | B 可用但偏窄 | 学术/考试常见，日常少 | 保留，注明学术（更常用：reduce/ease） | 是 |
+
+> 这一组全是“学过有用、但日常口语不常见”的 B 类词；保留，不拦。
+
 **正文：**
 
 Once a month, volunteers turned the back room of an old church into a Repair Café, fixing broken lamps and radios for free. Maya had started it two years before, after seeing how **ubiquitous** cheap plastic goods had become — and how quickly they broke.
@@ -45,6 +60,8 @@ They got half the grant, plus a free room in the library. Maya was disappointed 
 
 ### 1. 完形填空（5 题）
 
+**词库：** ubiquitous, meticulous, pragmatic, resilient, ambiguous, consensus, advocate, mitigate
+
 从正文中选句，填入一个目标词（必要时可作最小形式变化）：
 
 1. Maya had started the café two years before, after seeing how ______ cheap plastic goods had become.
@@ -63,9 +80,9 @@ They got half the grant, plus a free room in the library. Maya was disappointed 
 
 ### 3. 输出（1 题）
 
-用下面 5 个词写 3–5 句，围绕你自己的工作或学习：
+用下面 4 个词写 3–5 句，围绕你自己的工作或学习：
 
-`ubiquitous, meticulous, consensus, advocate, mitigate`
+`meticulous, consensus, advocate, mitigate`
 
 要求：句子连成一个小场景，不要逐词造句；可以按语法改变时态，但不要换成别的词。
 
@@ -82,11 +99,11 @@ They got half the grant, plus a free room in the library. Maya was disappointed 
 - 完形：1. ubiquitous 2. meticulous 3. pragmatic 4. consensus 5. ambiguous
 - 回忆：1. resilient 2. advocate 3. mitigate
 - 输出：Model answer（不是唯一答案）：
-  Phones are ubiquitous in my office, and people check them in every meeting. My manager is meticulous about details, so she reads every report twice. Last month we needed a consensus on a new schedule. I advocated a shorter Friday meeting to mitigate the pressure on the team, and now we finish an hour earlier.
-  - Checklist：词义是否贴合语境；搭配是否自然（meticulous about、reach a consensus on、mitigate the pressure）；时态是否一致（叙述过去用过去时，现状用现在时）；拼写是否正确。
+  My manager is meticulous about details, so she reads every report twice. Last month we needed a consensus on a new schedule. I advocated a shorter Friday meeting to mitigate the pressure on the team, and now we finish an hour earlier.
+  - Checklist：词义是否贴合语境；搭配是否自然（meticulous about、reach a consensus on、mitigate the pressure）；时态是否一致（叙述过去用过去时，现状用现在时）；拼写是否正确；4 个词是否都用上。
 - 改错：
-  1. They reached a consensus on the new plan.（consensus 后接 on/about，不接 of）
-  2. He is meticulous about every detail.（meticulous 后接 about，不接 for）
+  1. They reached a consensus on the new plan. / ... about the new plan.（表示“就某事达成共识”用 consensus on/about；consensus of 通常表示“某群体的共识”，如 the consensus of the group）
+  2. He is meticulous about every detail. / ... meticulous in every detail.（about/in 都可；for 不行）
   3. The town must mitigate the waste problem.（mitigate 本身已含“减轻”，后面不加 down）
 
 **复习建议：**
@@ -97,6 +114,14 @@ They got half the grant, plus a free room in the library. Maya was disappointed 
 - Day 14：混合复习；把 `consensus / advocate / mitigate` 编进新一集（比如一次部门预算会议）。
 
 ---
+
+**复习记录：**
+
+| Day | 日期 | 任务 | 完成 |
+|---|---|---|---|
+| Day 3 | 2026-12-08 | 回忆题 | ☐ |
+| Day 7 | 2026-12-12 | 输出 + 改错 | ☐ |
+| Day 14 | 2026-12-19 | 混合复习 | ☐ |
 
 ## 单词总表
 
@@ -125,8 +150,9 @@ They got half the grant, plus a free room in the library. Maya was disappointed 
 - 目标词密度：3.29%（8 次 / 243 词）
 - 含复现词密度：无（本集没有跨集复现）
 - 非目标词审计：最接近上限的是 `grant`、`council`、`donation`、`volunteer`、`waste problem`，都在 B2 常见范围内；没有使用 `infrastructure`、`policy`、`stakeholder` 这类 C1 抽象词。`Repair Café` 是专有/场景名称，意思是“免费维修东西的地方”，可从上下文猜出。没有为了自然度被迫使用超纲词，因此没有换场景。
-- 输入检查：无；8 个词的拼写、词性、释义一致（`advocate` 只取动词“倡导”，`consensus` 只取名词“共识”）。
-- 产出目标：可以；输出题给 5 个词，model answer 用 4 句把它们全部用上。
+- 输入检查：8 个 B 类；拼写、词性、释义一致（`advocate` 只取动词“倡导”，`consensus` 只取名词“共识”）。
+- 常用度：B 8 个（见输入检查）
+- 产出目标：可以；输出题给 4 个词，model answer 用 4 句把它们全部用上；其余目标在完形/回忆中检索。
 - 结构：完整
 - 脚本：未运行（由 orchestrator 执行）
 - 备注：B2；美式英语；正文 243 词；8 个目标词各出现 1 次；全部进入主故事，未使用微型语境；一词一义。
