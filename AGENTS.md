@@ -1,64 +1,43 @@
 # vocab-story 项目规则
 
-本目录是一个独立的 agent skill，不属于 `test` 工作区。
+独立 agent skill，不是 `test` 工作区。脚本只用 Python 标准库，不引入第三方依赖。
 
 ## 开始前
 
-1. 如果本地有 `HANDOFF.md`，先读；公开仓库不包含它。
-2. 读 `README.md`。
-3. 读 `SKILL.md`。
-4. 如果用户要改行为，先看 `references/prompt.md`，不要先改脚本。
+- 先读 `HANDOFF.md`（本机交接，已 gitignore）、`README.md`、`SKILL.md`。
+- 内容/行为规则以 `references/prompt.md` 为唯一真源；输出格式看 `templates/session-card.md`。改行为先改 prompt，不要先改脚本。
+- 名称只用 `vocab-story`：不要加中文 display_name 或页面副标题，也不要把旧中文名加回触发词；其他中文触发词（单词短文等）保留。`SKILL.md` 的 `name` 必须保持 `vocab-story`。
+- 本机安装方式是 symlink：`~/.config/opencode/skills/vocab-story` 和 `~/.claude/skills/vocab-story` 都指向本仓库；改仓库即改本地 skill，不要复制。
+
+## 命令
+
+- 全量门：`python3 scripts/verify_release.py`。它跑测试、public scan、HTML escaping fuzz、复习模型、session 一致性、三条 pipeline 和静态检查；CI 也跑它。加 `--json` 看逐项结果。
+- 快速测试：`python3 tests/run_tests.py`。这是纯 Python runner，没有 pytest 单测选择器。
+- 单个 session 覆盖/检索门：`python3 scripts/check_coverage.py --words WORDS.txt --session SESSION.md --require-practice`
+- 卡片内部一致性：`python3 scripts/check_consistency.py SESSION.md`
+- HTML：Markdown 定稿后跑 `python3 scripts/pipeline.py --session SESSION.md --words WORDS.txt --out OUT.html [--ipa IPA.json]`；一次构建，不要每改一点 CSS 就重建。
+- 结构检查只看 pipeline/`--verify` 的 JSON；语义质量必须走 `references/review.md` 的新上下文复检。
+
+## 已验证的坑
+
+- `verify_release.py` **不检查远端 tag/GitHub Release**。用户说“收尾/发布”时，除了 PASS，还要核对 `git tag`、`gh release list`，以及 `SKILL.md` metadata、`README.md`、`CHANGELOG.md` 三处版本号一致（这三处由脚本检查）。
+- `docs/demo.html` 是从 `tests/real/current-daily-10.md` 构建的；改 session 或 `build_html.py`/模板后必须重建并提交。`docs/index.html` 是手写静态页；Pages 部署整个 `docs/`。
+- `tests/real/current-daily-10.md` 是当前示例；`tests/real/v3-*` 是旧 prompt 的历史证据，不要当当前规范，也不要覆盖旧结果（重跑新建文件）。
+- 不要相信“脚本已运行”的自报；orchestrator 必须实际执行并粘贴 stdout（案例见 `tests/real/README.md`）。
+- HTML 只做一轮浏览器验收：console、组数/词数/IPA、逐段/逐句、390px；不要反复把完整模板或生成页读回上下文。
+- 不提交 `HANDOFF.md`、`dist/*.zip`、`spike/`、`.env`、`private/`、`__pycache__`、`.DS_Store`。用户明确确认前不要 commit/push；发布 tag/Release 同样要确认。
 
 ## 改动规则
 
-- **先跑测试再改**：
+- 改 `check_coverage.py` 必须补/更新 `tests/run_tests.py` 断言；不要为了让测试通过而放宽断言，先判断是代码错还是测试错。
+- 改 prompt 后用至少三组代表词表重跑：正常、错误/多义、不相关/难词；检查覆盖 100%、目标密度 3%–6%、`## 输入检查`、多义分行、练习题可答。
+- 核心内容门：每个目标词必须进入完形/回忆/输出之一；改错、答案区、model answer 不算。覆盖是 session 级；10 是默认不是配额（8–12 正常）；多义默认一个（B2+ 最多两个、分语境）。
+- 非目标词必须低于学习者水平；脚本不查，人工审。词表拼写/释义/词性错误要指出，不悄悄改。
+- Full 模式可以跑脚本；Lite 模式必须明确写“脚本未运行”。
+- 用户偏好效果优先，不默认最小改动；大改可以，但要讲清风险；交付前跑测试，不要只说“应该没问题”。
 
-  ```bash
-  python3 tests/run_tests.py
-  ```
+## 发布
 
-- 改提示词后，必须用至少三组真实词表生成，检查：
-  - 正常词表：覆盖 100%，本组新词密度 3%–6%，故事自然；
-  - 含错误/多义词表：`## 输入检查` 是否指出拼写/释义问题；多义是否分语境、覆盖表两行；
-  - 不相关/难词词表：是否用微型语境或分开的世界；非目标词是否在水平内；分组是否合理；
-  - 每组都要看：练习题是否可答，输出题是否能让学习者用 5 个词写 3–5 句。
-- 改 `check_coverage.py` 后，必须补/更新 `tests/run_tests.py` 的断言。
-- 不要为了让测试通过而放宽断言；先判断是代码错还是测试错。
-- 不要引入第三方依赖；脚本保持 Python 标准库。
-- 不要把 `references/prompt.md` 的内容复制到多个文件；它是唯一真源。`SKILL.md` 只写流程和判断，不复制长提示词。
-
-## HTML 工作流（省调用）
-
-- Markdown 定稿后再构建 HTML；一批 CSS/模板改动只 build 一次，不要每改一点就重建。
-- 一次生成的内容必须先过 `references/review.md` 的独立语义复检（新上下文）或人工复检；`--verify` 只查结构，不能替代语义审稿。
-- 背景词不预写全部：正文所有英文词默认可点；非目标词查有道词典中文释义（JSONP），结果缓存；网络失败不编造释义，提示点“有道详情”。
-- 目标词卡必须是本课语境的中文精讲卡，并额外提供“有道词典”按钮；有道中文释义不能替代目标词的本课语境义。
-- 用 `scripts/pipeline.py` 一条命令跑覆盖 + 构建 + 结构检查；它返回组数、目标词、IPA、完形、输出、复习队列和 `ok`。`ok: false` 再修，不要再用一堆 `grep`/`wc` 逐项查。
-- 浏览器只做一轮验收：console、组数/词数/IPA、逐段/逐句、390px；截图只看最终一次。不要把生成 HTML、模板或截图整块读回上下文。
-- 结构检查优先用 `--verify` 的 JSON 和脚本断言；视觉判断才开浏览器。
-- 单轮工具调用超过约 30 次或超过 20–30 分钟，停下来报告，不继续硬撑。
-- 上下文超过约 20 万 tokens 时，优先压缩/开新会话；不要把 70KB 模板和 100KB+ 生成页反复读入。
-
-## 提交
-
-- 用户确认前不要 `git commit` / push；初始化/发布由用户明确授权后进行。
-- 发布到公开仓库前，先跑 `python3 tests/run_tests.py` 和 `python3 scripts/check_public.py`。
-- 不要提交 `HANDOFF.md`、`dist/*.zip`、`.env`、`private/`、`__pycache__`、`.DS_Store`。
-
-## 设计边界
-
-- 覆盖是 session 级别，不是“所有词必须进同一篇故事”。
-- Full 模式可以跑脚本；Lite 模式必须明确“脚本未运行”。
-- 脚本只做机械检查；文采/自然度仍需人审或第二模型审稿。
-- 手机端不要假设能跑 Python；优先 Lite 模式。
-- 非目标词必须在学习者水平内；脚本不查，人工审。专有/具体名词可略高但要能猜，抽象/功能/搭配词不行。
-- 词表错误（拼写、释义、词性）必须指出，不悄悄改。
-- 多义默认一个义项；B2+ 且两个义项都高频时最多两个，分语境，覆盖表两行。
-- 10 是默认不是配额；8–12 正常，难词偏 8–10。
-- 学习目标是“在新语境里用得出”，不是“故事写完”。
-
-## 用户偏好
-
-- 效果优先，不默认最小改动。
-- 大改可以，但要说清风险；不要长期修修补补。
-- 交付前要跑测试，不要只说“应该没问题”。
+- 版本号三处同步：`SKILL.md` metadata `version`、`README.md` 的版本行、`CHANGELOG.md` 最新的 `## vX.Y.Z`；`verify_release.py` 会拒绝不一致。
+- 发布顺序：`verify_release.py` PASS → commit/push（用户确认后）→ `git tag -a vX.Y.Z -m "vX.Y.Z — vocab-story"` → push tag → `gh release create vX.Y.Z --title "vX.Y.Z — vocab-story" --generate-notes`。发布后再核对 tag 和 Release 指向同一 commit。
+- 完整发布/隐私检查见 `PUBLISH.md`。
