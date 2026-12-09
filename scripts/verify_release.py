@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -96,6 +97,22 @@ def check_pipeline(
             ok = False
             detail = (result.stdout + result.stderr).strip()[-300:]
         add(checks, name, ok, detail)
+
+
+def check_version(checks: list[dict[str, Any]]) -> None:
+    skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    skill_match = re.search(r"^\s+version:\s*[\"']?(\d+\.\d+\.\d+)", skill, re.M)
+    readme_match = re.search(r"版本：\*\*v(\d+\.\d+\.\d+)", readme)
+    changelog_match = re.search(r"^## v(\d+\.\d+\.\d+)", changelog, re.M)
+    versions = {
+        "SKILL.md": skill_match.group(1) if skill_match else "",
+        "README.md": readme_match.group(1) if readme_match else "",
+        "CHANGELOG.md": changelog_match.group(1) if changelog_match else "",
+    }
+    ok = bool(all(versions.values())) and len(set(versions.values())) == 1
+    add(checks, "release-version-consistency", ok, json.dumps(versions, ensure_ascii=False))
 
 
 def check_static(checks: list[dict[str, Any]]) -> None:
@@ -227,6 +244,7 @@ def main(argv: list[str] | None = None) -> int:
         "mixed.html",
     )
     check_static(checks)
+    check_version(checks)
 
     ok = all(item["ok"] for item in checks)
     if args.json:

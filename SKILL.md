@@ -4,6 +4,7 @@ description: Use when the user gives a word list and wants a short story, Chines
 metadata:
   display_name: 词文串学
   display_description: 把英文单词表变成故事、覆盖核对、提取练习和间隔复习。
+  version: 1.1.0
 ---
 
 # Vocab Story

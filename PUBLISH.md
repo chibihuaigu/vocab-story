@@ -43,6 +43,7 @@ git ls-files | grep -E "HANDOFF|dist/.*\\.zip|__pycache__|\\.env" || true
 
 - 确认 `HANDOFF.md` 没有被 `git add`。
 - 确认 `SKILL.md` 的 `name` / `description` 没变坏。
+- 确认 `SKILL.md` metadata、`README.md`、`CHANGELOG.md` 三处版本号一致（`verify_release.py` 会检查）。
 - 如要发布 zip，确认 `SKILL.md` 在 zip 根目录。
 
 ## 四、发布流程
@@ -56,8 +57,8 @@ git push origin vX.Y.Z
 gh release create vX.Y.Z --title "vX.Y.Z" --generate-notes
 ```
 
-- 版本号：语义化；首次 `v1.0.0`。
-- 每次改动更新 `CHANGELOG.md`。
+- 版本号：语义化；当前 `v1.1.0`，上一版 `v1.0.0`。
+- 每次改动更新 `CHANGELOG.md`；发布后核对 tag 与 GitHub Release 都指向新 commit。
 - CI 在 push / PR 跑 `tests/run_tests.py` + `check_public.py`。
 
 ## 五、隐私

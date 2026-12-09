@@ -201,7 +201,7 @@ python3 scripts/pipeline.py \
 
 ## 当前状态
 
-- 版本：v1.0.0 已发布；当前 `main` 是 v1.1 候选，未打 tag。
+- 版本：**v1.1.0 已发布**（2026-12-09）；上一版 v1.0.0。
 - 测试：`python3 tests/run_tests.py` **25/25 通过**。
 - 公开扫描：`python3 scripts/check_public.py` 通过。
 - 真实 session：`tests/real/current-daily-10.md` 是 2026-12-09 用当前 prompt 生成；另有 daily / business / mixed / errors / polysemy / unrelated / hard 七组历史输出，见 `tests/real/README.md`。

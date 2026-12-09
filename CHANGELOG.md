@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — 2026-12-09
+## v1.1.0 — 2026-12-09
 
 - Retrieval coverage: every target must appear in at least one cloze/recall/output task; correction/model answers do not count; phrase targets cannot hide only inside a longer target phrase.
 - `check_coverage.py --require-practice`: new gate and reports; test fixtures updated to pass it.
