@@ -101,9 +101,13 @@ def check_pipeline(
 def check_static(checks: list[dict[str, Any]]) -> None:
     required = [
         "QUALITY.md",
+        "EXCELLENCE.md",
         "docs/demo.html",
         "docs/index.html",
         "docs/demo.ipa.json",
+        "docs/efficacy-protocol.md",
+        "docs/privacy.md",
+        "docs/accessibility.md",
         "tests/real/current-daily-10.md",
         ".github/workflows/pages.yml",
         "templates/reader.html",
@@ -143,6 +147,18 @@ def check_static(checks: list[dict[str, Any]]) -> None:
         "demo-is-current",
         "const TARGET_COUNT = 10" in demo and "Daily 10 · 日常 10 词" in demo,
         "demo built from tests/real/current-daily-10.md",
+    )
+    add(
+        checks,
+        "privacy-cache-control",
+        "cache-clear" in template and "cache-clear" in demo,
+        "user can clear the local dictionary cache",
+    )
+    add(
+        checks,
+        "accessibility-meta-and-labels",
+        'name="description"' in demo and 'aria-label="A− 缩小字号"' in demo and 'aria-label="A+ 放大字号"' in demo,
+        "meta description and visible/accessible label match",
     )
 
     quality = (ROOT / "QUALITY.md").read_text(encoding="utf-8")

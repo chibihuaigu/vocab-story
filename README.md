@@ -158,7 +158,9 @@ python3 scripts/pipeline.py \
 ```
 
 - 测试覆盖：覆盖/密度/结构、检索任务、HTML 构建、旧 4 列/新 5 列输入表、XSS 转义、缺失答案、缺失目标、IPA 可选、真实 session 构建。
-- `QUALITY.md` 是发布闸门：0 blocker / 0 major 才叫候选版；minor 记录在案。
+- `QUALITY.md` 是可验证发布标准：P1–P12，每条有检查方式和 Tested/Reviewed/Unknown 证据等级。
+- `EXCELLENCE.md` 说明为什么“字面完美”不可达，以及最大可验证卓越的维度矩阵。
+- `docs/privacy.md` / `docs/accessibility.md` / `docs/efficacy-protocol.md` 分别写隐私、可访问性和学习效果实验协议。
 - 脚本能查机械问题，**不能判断文采、自然度和教学效果**；独立复检和人工抽查仍然必要。
 
 ## 隐私与联网

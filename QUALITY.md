@@ -39,8 +39,10 @@
 | P8 | 学习效果：学习者是否真的记得/用得出 | 需要随机对照/延迟后测 | Unknown |
 | P9 | 真机/网络：豆包真机、真实打印机、有道失败 | 需要设备/网络实测 | Unknown（部分模拟） |
 | P10 | 示例与发布页：demo 可复现、Pages 部署 | `docs/demo.html` + Pages workflow | Tested at deploy time |
+| P11 | 可访问性：自动审计无失败、标签/描述一致 | Lighthouse + 静态检查 | Tested（自动；屏幕阅读器仍 Unknown） |
+| P12 | 隐私控制：本地复习/查词缓存可清除 | 静态检查 + 浏览器 | Tested |
 
-**发布判定：** P1–P6、P10 为 Tested，P7 为 Reviewed，P8/P9 明确 Unknown，且 0 blocker / 0 major。
+**发布判定：** P1–P6、P10–P12 为 Tested，P7 为 Reviewed，P8/P9 明确 Unknown，且 0 blocker / 0 major。
 **不声称：** “数学证明的完美”“零质量损失”“已被证明提分”。
 **为什么不用数学证明：** 数学证明要求形式化规格和所有情况推导；语言自然度、教学效果、市场接受度不是封闭公理系统，无法用同一标准证明。把它们标成 Reviewed/Unknown，比假装证明更诚实。
 
@@ -122,4 +124,4 @@
 
 发布候选版状态：**已提交 `02383fb` 并推送 `main`；GitHub Pages 已部署：<https://chibihuaigu.github.io/vocab-story/>。**
 
-可执行校验：`python3 scripts/verify_release.py` → **PASS**（24/24 tests、public scan、current/daily/mixed pipeline、HTML 隐私/转义/复习队列静态检查）。
+可执行校验：`python3 scripts/verify_release.py` → **PASS**（24/24 tests、public scan、current/daily/mixed pipeline、HTML 隐私/转义/复习队列/可访问性/缓存控制静态检查）。

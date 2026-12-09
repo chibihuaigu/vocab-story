@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="词文串学：把英文词表变成故事、覆盖核对、提取练习和间隔复习的独立阅读页。">
 <title>__PAGE_TITLE__</title>
 <link rel="icon" href="data:,">
 <style>
@@ -2585,6 +2586,19 @@
 
     if (icsButton) {
       icsButton.addEventListener("click", () => downloadReviewICS(reviewState));
+    }
+
+    const cacheButton = document.getElementById("cache-clear");
+    if (cacheButton) {
+      cacheButton.addEventListener("click", () => {
+        try {
+          localStorage.removeItem(LOOKUP_CACHE_KEY);
+        } catch (error) {
+          /* ignore */
+        }
+        Object.keys(LOOKUP_CACHE).forEach((key) => delete LOOKUP_CACHE[key]);
+        toast("查词缓存已清空");
+      });
     }
 
     resetButton.addEventListener("click", () => {

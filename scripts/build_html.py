@@ -521,7 +521,8 @@ def render_review_queue(target_count: int, row_count: int | None = None) -> str:
       </div>
       <details class="rq-manage">
         <summary>管理复习计划</summary>
-        <button class="btn ghost" id="rq-reset">清空复习计划</button>
+        <button class="btn ghost" id="rq-reset">清空本课复习计划</button>
+        <button class="btn ghost" id="cache-clear">清空查词缓存</button>
       </details>
     </section>"""
 
@@ -590,8 +591,8 @@ def render_header(meta: dict[str, Any], target_count: int, group_count: int, has
     <div class="legend">{legend}</div>
     <div class="gauge" id="gauge" aria-hidden="true"></div>
     <div class="controls">
-      <button class="btn ghost" id="font-down" aria-label="缩小字号">A−</button>
-      <button class="btn ghost" id="font-up" aria-label="放大字号">A+</button>
+      <button class="btn ghost" id="font-down" aria-label="A− 缩小字号">A−</button>
+      <button class="btn ghost" id="font-up" aria-label="A+ 放大字号">A+</button>
       <button class="btn ghost" id="print-page">打印</button>
     </div>
   </header>"""

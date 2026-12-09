@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="词文串学：把英文词表变成故事、覆盖核对、提取练习和间隔复习的独立阅读页。">
 <title>Daily 10 · 日常 10 词 · 词文串学</title>
 <link rel="icon" href="data:,">
 <style>
@@ -1437,8 +1438,8 @@
     <div class="legend"><span><i class="sw sw-target"></i>目标词</span><span><i class="sw sw-looked"></i>查过</span></div>
     <div class="gauge" id="gauge" aria-hidden="true"></div>
     <div class="controls">
-      <button class="btn ghost" id="font-down" aria-label="缩小字号">A−</button>
-      <button class="btn ghost" id="font-up" aria-label="放大字号">A+</button>
+      <button class="btn ghost" id="font-down" aria-label="A− 缩小字号">A−</button>
+      <button class="btn ghost" id="font-up" aria-label="A+ 放大字号">A+</button>
       <button class="btn ghost" id="print-page">打印</button>
     </div>
   </header>
@@ -1552,7 +1553,8 @@
       </div>
       <details class="rq-manage">
         <summary>管理复习计划</summary>
-        <button class="btn ghost" id="rq-reset">清空复习计划</button>
+        <button class="btn ghost" id="rq-reset">清空本课复习计划</button>
+        <button class="btn ghost" id="cache-clear">清空查词缓存</button>
       </details>
     </section>
     <details class="panel" style="margin-top: 46px;">
@@ -2740,6 +2742,19 @@
 
     if (icsButton) {
       icsButton.addEventListener("click", () => downloadReviewICS(reviewState));
+    }
+
+    const cacheButton = document.getElementById("cache-clear");
+    if (cacheButton) {
+      cacheButton.addEventListener("click", () => {
+        try {
+          localStorage.removeItem(LOOKUP_CACHE_KEY);
+        } catch (error) {
+          /* ignore */
+        }
+        Object.keys(LOOKUP_CACHE).forEach((key) => delete LOOKUP_CACHE[key]);
+        toast("查词缓存已清空");
+      });
     }
 
     resetButton.addEventListener("click", () => {

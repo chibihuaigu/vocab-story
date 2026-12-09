@@ -13,6 +13,7 @@
 - `references/review.md`: independent semantic review gate (fresh context) before build; `--verify` remains structural only. Target cards stay curated; every body word is clickable by default. Non-target words query Youdao's JSONP suggest endpoint for Chinese definitions (cached locally), with a clear failure state and a 有道详情 link; target cards add a 有道词典 button. No bulk background prewriting; pill translation switch added.
 - HTML example: dead “联网查更多” button replaced by “复制词卡”; output tasks get live word/sentence counts.
 - HTML example: target words use a full-word highlight instead of a misaligned bottom stripe; each group gets a 关/逐段/逐句 bilingual switch (paragraph-aligned or sentence-aligned Chinese, hidden by default); touch hint added for clickable background words.
+- Excellence pack: `EXCELLENCE.md`, efficacy protocol, privacy, accessibility, and clear-cache control.
 - Release contract: `QUALITY.md` now lists P1–P10 with Tested/Reviewed/Empirical/Unknown evidence; `scripts/verify_release.py` runs the executable gate.
 - Current example: `tests/real/current-daily-10.md` regenerated with the current prompt (5-column B input row, strict practice gate, review log, HTML build).
 - Release hardening: strict retrieval gate (cloze/recall answers + output list only), POS-aware morphology + irregulars, rendered micro-context, missing-target/missing-cloze validation, optional IPA, per-session review queue + .ics, XSS escaping, and real-session HTML build tests.

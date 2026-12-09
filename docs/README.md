@@ -5,6 +5,9 @@
 - `index.html` — 落地页。
 - `demo.html` — 用 `tests/real/current-daily-10.md` + `tests/cases/daily-10.txt` 生成的示例阅读页。
 - `demo.ipa.json` — 示例页的音标缓存。
+- `privacy.md` — 隐私/数据流说明。
+- `accessibility.md` — WCAG 2.2 AA 方向、Lighthouse 证据和未验证项。
+- `efficacy-protocol.md` — 学习效果实验协议（未执行）。
 
 重新生成示例：
 

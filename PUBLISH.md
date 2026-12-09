@@ -6,7 +6,7 @@
 ## 一、公开文件
 
 - `SKILL.md`（入口；发布前检查 `name` / `description`）
-- `README.md`、`INSTALL.md`、`LICENSE`（MIT）、`CHANGELOG.md`、`PUBLISH.md`、`QUALITY.md`
+- `README.md`、`INSTALL.md`、`LICENSE`（MIT）、`CHANGELOG.md`、`PUBLISH.md`、`QUALITY.md`、`EXCELLENCE.md`
 - `AGENTS.md`（贡献/维护规则）
 - `references/`、`scripts/`、`templates/`
 - `tests/`（用例、fixture、baseline、真实输出）

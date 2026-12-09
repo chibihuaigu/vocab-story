@@ -852,6 +852,7 @@ def test_build_html_verify_catches_missing_output() -> None:
 def test_referenced_files_exist() -> None:
     paths = [
         "QUALITY.md",
+        "EXCELLENCE.md",
         "references/prompt.md",
         "references/prompt-lite.md",
         "references/learning-design.md",
