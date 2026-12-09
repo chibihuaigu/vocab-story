@@ -113,6 +113,8 @@ def check_static(checks: list[dict[str, Any]]) -> None:
         "templates/reader.html",
         "scripts/build_html.py",
         "scripts/fuzz_contract.py",
+        "scripts/model_review.py",
+        "docs/review-state-machine.md",
     ]
     missing = [path for path in required if not (ROOT / path).exists()]
     add(checks, "required-public-files", not missing, "missing: " + ", ".join(missing) if missing else "")
@@ -179,8 +181,10 @@ def main(argv: list[str] | None = None) -> int:
     checks: list[dict[str, Any]] = []
     check_tests(checks)
     check_public(checks)
-    fuzz = run([PYTHON, "scripts/fuzz_contract.py"], timeout=120)
+    fuzz = run([PYTHON, "scripts/fuzz_contract.py", "--all-ascii"], timeout=120)
     add(checks, "html-escaping-fuzz", fuzz.returncode == 0, fuzz.stdout.strip()[-200:])
+    model = run([PYTHON, "scripts/model_review.py"], timeout=60)
+    add(checks, "review-state-model", model.returncode == 0, model.stdout.strip()[-200:])
     check_pipeline(
         checks,
         "pipeline-current",

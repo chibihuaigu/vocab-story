@@ -8,6 +8,7 @@ that the generated page stays structurally intact.
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 import tempfile
@@ -120,12 +121,20 @@ def check_page(text: str) -> list[str]:
     return failures
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Fuzz the vocab-story HTML builder.")
+    parser.add_argument("--all-ascii", action="store_true", help="also test every printable ASCII character")
+    args = parser.parse_args(argv)
+
+    values = list(DANGEROUS)
+    if args.all_ascii:
+        values.extend(chr(code) for code in range(32, 127) if chr(code) not in values)
+
     checks = 0
     failures: list[str] = []
     with tempfile.TemporaryDirectory() as tmp:
         for field in ("title", "sense", "example", "translation", "input", "output"):
-            for index, dangerous in enumerate(DANGEROUS):
+            for index, dangerous in enumerate(values):
                 path = Path(tmp) / f"case-{field}-{index}.md"
                 out = Path(tmp) / f"case-{field}-{index}.html"
                 path.write_text(session_text(field, dangerous), encoding="utf-8")
@@ -140,7 +149,7 @@ def main() -> int:
                     )
                 except Exception as exc:  # noqa: BLE001
                     failures.append(f"{field}/{index}: {type(exc).__name__}: {exc}")
-    print(json.dumps({"ok": not failures, "cases": checks, "failures": failures}, ensure_ascii=False, indent=2))
+    print(json.dumps({"ok": not failures, "cases": checks, "exhaustive_ascii": args.all_ascii, "failures": failures}, ensure_ascii=False, indent=2))
     return 0 if not failures else 1
 
 

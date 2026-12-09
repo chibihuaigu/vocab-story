@@ -861,6 +861,7 @@ def test_referenced_files_exist() -> None:
         "templates/reader.html",
         "scripts/build_html.py",
         "scripts/fuzz_contract.py",
+        "scripts/model_review.py",
         "scripts/benchmark.py",
         "scripts/check_coverage.py",
         "scripts/export_anki.py",
