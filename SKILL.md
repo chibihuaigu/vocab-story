@@ -1,13 +1,12 @@
 ---
 name: vocab-story
-description: Use when the user gives a word list and wants a short story, Chinese translation, coverage table, retrieval exercises, spaced review, or an HTML reading page; triggers: 词文串学, 单词短文, 单词故事, 编故事, vocabulary story, word list story, 背单词短文, 英文单词记忆.
+description: Use when the user gives a word list and wants a short story, Chinese translation, coverage table, retrieval exercises, spaced review, or an HTML reading page; triggers: 单词短文, 单词故事, 编故事, vocabulary story, word list story, 背单词短文, 英文单词记忆.
 metadata:
-  display_name: 词文串学
   display_description: 把英文单词表变成故事、覆盖核对、提取练习和间隔复习。
   version: 1.1.0
 ---
 
-# Vocab Story
+# vocab-story
 
 ## Overview
 
@@ -28,7 +27,7 @@ Use when the user:
 - provides an English word list and asks for a short story or passage;
 - wants Chinese translation, a coverage table, or vocabulary explanations;
 - wants to remember words, not just read them;
-- asks for 词文串学, 单词短文, vocabulary story, word list story, or 背单词短文.
+- asks for 单词短文, vocabulary story, word list story, or 背单词短文.
 
 Do not use when the user only wants a dictionary definition, a single example sentence, or a grammar explanation with no story.
 

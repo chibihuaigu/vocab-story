@@ -566,7 +566,7 @@ def test_build_html() -> None:
         assert 'id="output-1"' in text
         assert 'data-output-stats' in text
         assert '"commute": {"pos"' in text
-        assert "<title>Test Daily · 词文串学</title>" in text
+        assert "<title>Test Daily · vocab-story</title>" in text
         assert "点任意英文词查有道词典" in text
         assert "vocab-story-dict-v2" in text
         assert "dict.youdao.com/suggest" in text

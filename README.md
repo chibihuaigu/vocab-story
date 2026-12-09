@@ -1,4 +1,4 @@
-# vocab-story / 词文串学
+# vocab-story
 
 [![tests](https://github.com/chibihuaigu/vocab-story/actions/workflows/test.yml/badge.svg)](https://github.com/chibihuaigu/vocab-story/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)

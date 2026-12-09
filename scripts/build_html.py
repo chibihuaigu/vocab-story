@@ -573,8 +573,8 @@ def render_header(meta: dict[str, Any], target_count: int, group_count: int, has
         lede += "部分背景词也有内置简版卡。"
     return f"""
   <header class="top">
-    <div class="chart-bar"><span>VOCAB STORY</span><span>READING / 01–{group_count:02d}</span><span>FIELD NOTES</span></div>
-    <div class="eyebrow">词文串学 · {esc(meta['subtitle'])}</div>
+    <div class="chart-bar"><span>VOCAB-STORY</span><span>READING / 01–{group_count:02d}</span><span>FIELD NOTES</span></div>
+    <div class="eyebrow">vocab-story · {esc(meta['subtitle'])}</div>
     <div class="title-row">
       <h1>{esc(meta['title'])}</h1>
       <div class="coords">{esc(meta['subtitle'])}<br><span>{target_count} TARGET WORDS</span></div>
@@ -606,8 +606,8 @@ def parse_session(text: str) -> dict[str, Any]:
     elif groups:
         title = groups[0]["title"]
     else:
-        title = "词文串学"
-    title = re.sub(r"^词文串学\s*[·:：]\s*", "", title)
+        title = "vocab-story"
+    title = re.sub(r"^vocab-story\s*[·:：]\s*", "", title)
     subtitle = re.sub(r"\s*\d+\s*词\s*$", "", title).strip() or title
     word_rows = parse_table_rows(section_after(text, "## 单词总表"))
     input_rows = parse_table_rows(section_after(text, "## 输入检查"))
@@ -824,7 +824,7 @@ def build(session_path: Path, out_path: Path, ipa_path: str | None, glossary_pat
     session_id = hashlib.sha1(text.encode("utf-8")).hexdigest()[:10]
     payload = {
         "{{WRAP}}": wrap,
-        "__PAGE_TITLE__": esc(f"{meta['title']} · 词文串学"),
+        "__PAGE_TITLE__": esc(f"{meta['title']} · vocab-story"),
         "__SESSION_ID__": json_for_script(session_id),
         "__TARGET_COUNT__": json_for_script(len(keys)),
         "__GLOSSARY__": json_for_script(glossary),

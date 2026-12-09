@@ -2,6 +2,7 @@
 
 ## v1.1.0 — 2026-12-09
 
+- Naming: removed the Chinese display name; skill, pages, and releases use `vocab-story` only.
 - Retrieval coverage: every target must appear in at least one cloze/recall/output task; correction/model answers do not count; phrase targets cannot hide only inside a longer target phrase.
 - `check_coverage.py --require-practice`: new gate and reports; test fixtures updated to pass it.
 - Output tasks: checkable rubric (5 words, 3–5 connected sentences, collocations/tense/spelling) and an optional “copy for AI feedback” prompt.
@@ -27,7 +28,7 @@
 
 ## v1.0.0 — 2026-12-06
 
-- Initial public release of `vocab-story` / 词文串学.
+- Initial public release of `vocab-story`.
 - Word-list triage: spelling, Chinese gloss, part of speech, phrase, mixed-language, and ambiguity checks; `## 输入检查` when needed.
 - Level inference and non-target word audit: target words are the only new words.
 - Grouping: 10 is the default, not a quota; 8–12 normal band; hard words lean 8–10.
