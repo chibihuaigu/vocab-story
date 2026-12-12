@@ -160,6 +160,7 @@
 12. 常用度/时代性是否按 A/B/C/D 检查？C/D 是否先问用户？B 是否给了更常用替代？
 13. 输出题是否能让学习者用 3–5 个词（默认 5，难词 3–4）写 3–5 句？
 14. 每个目标词是否至少进入一个检索任务（完形空、回忆答案或输出词表）？改错/答案区/model answer 不算。短语目标是否只在更长的短语里出现？
+15. Full 模式是否已构建并打开 HTML（或用户明确不要）？中文翻译是否逐句对齐，`逐句` 可用？
 
 ## Full / Lite 模式
 
@@ -180,6 +181,7 @@ python3 scripts/check_coverage.py --words WORDS.txt --session SESSION.md --requi
 - 不要交付未通过检查的版本。
 - 只有**实际执行并通过**，才在末尾写：`检查：check_coverage.py 通过（覆盖率 100%，密度 4.8%）`。
 - 如果你不能实际运行命令，写 `脚本未运行`；不要编造检查结果。
+- Full 模式默认继续构建 HTML（见下方“HTML 阅读页”），并在浏览器打开；只交 Markdown 视为未完成，除非用户明确说不要 HTML。
 
 ### Lite 模式（手机聊天、无代码执行）
 
@@ -190,9 +192,9 @@ python3 scripts/check_coverage.py --words WORDS.txt --session SESSION.md --requi
 - 不要假装脚本已经验证。
 
 
-### HTML 阅读页（可选，Full 模式）
+### HTML 阅读页（Full 模式默认交付）
 
-如果用户要 HTML 阅读页：
+Full 模式默认构建 HTML；只有用户明确说“只要文字/不要 HTML”时才跳过。
 
 1. 先按上面的格式生成并核对 Markdown；Markdown 仍然是源。
 2. 可选：`python3 scripts/fetch_ipa.py --words WORDS.txt --out ipa.json` 取音标。
@@ -200,8 +202,10 @@ python3 scripts/check_coverage.py --words WORDS.txt --session SESSION.md --requi
 4. 构建：`python3 scripts/pipeline.py --session SESSION.md --words WORDS.txt --out SESSION.html --ipa ipa.json`。一次跑覆盖 + 构建 + 结构检查；`ok: false` 再修。
 5. 页面包含：目标词整词高亮与词卡、每组“中文对照：关/逐段/逐句”、完形检查、输出自查、Day 3/7/14 复习队列、单词总表。
 6. 背景词默认不预写。正文所有英文词默认可点（不需要开关）；点非目标词查有道词典中文释义（JSONP，只把单词发给有道），结果缓存在浏览器；目标词仍用本课中文精讲卡，并额外提供“有道词典”按钮。要内置中文背景卡再传 `--glossary background.json`（词 → `[词性, 释义]`）。
-7. 中文逐句没有对齐时，`逐句` 会自动禁用；改翻译或先用逐段。不要手改生成的 HTML。
-8. 新的词表：一次模型调用写完整 Markdown，过独立复检，再跑一次 pipeline；已有内容改样式：零模型调用，直接重跑 pipeline。9. 在线查词只发单词给有道，不发整篇故事；失败时不编造释义，提示点“有道详情”。
+7. 中文翻译必须按句对齐（每段英文句数与中文句数一致），否则 `逐句` 会自动禁用；先改翻译，不要交付被禁用的 `逐句`。不要手改生成的 HTML。
+8. 新的词表：一次模型调用写完整 Markdown，过独立复检，再跑一次 pipeline；已有内容改样式：零模型调用，直接重跑 pipeline。
+9. 在线查词只发单词给有道，不发整篇故事；失败时不编造释义，提示点“有道详情”。
+10. Full 模式交付 Markdown + HTML；只交 Markdown 视为未完成，除非用户明确说不要 HTML。
 
 # 第 4 步：提取练习
 

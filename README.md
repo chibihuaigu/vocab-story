@@ -118,8 +118,10 @@ commute, groceries, receipt, laundry, neighbor, borrow, overdue, cozy, stain, le
 |---|---|---|
 | 环境 | 能跑 Python 的桌面 agent | 手机聊天 / 普通聊天窗口 |
 | 覆盖检查 | `check_coverage.py` 实际运行 | 人工核对，明确写“脚本未运行” |
-| HTML 阅读页 | 可以生成 | 不生成 |
+| HTML 阅读页 | 默认生成 | 不生成 |
 | 适用 | 想认真做一课、要结构和 HTML | 想先试、在手机上快速生成 |
+
+Full 模式默认交付 **Markdown + HTML**；只有用户明确说“只要文字/不要 HTML”时才跳过。Lite 模式只输出 Markdown。
 
 ## 生成 HTML 阅读页
 

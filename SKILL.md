@@ -188,6 +188,8 @@ Before delivering, verify:
 - [ ] The output task is answerable: the learner can use 3–5 words (5 default; 3–4 for hard sets) in 3–5 sentences.
 - [ ] The output task has a checkable rubric (target senses, sentence count/flow, collocation, tense, spelling).
 - [ ] Every target appears in a retrieval task, not only in the story or coverage table; no phrase target hides only inside a longer phrase.
+- [ ] Full mode: the HTML reading page is built and opened; skip only when the user explicitly said they want text only.
+- [ ] If Full mode/HTML: the Chinese translation is sentence-aligned per paragraph, so the `逐句` switch is enabled.
 
 If any check fails, fix it before showing the final output.
 
@@ -217,6 +219,8 @@ Minimum sections:
 
 Keep the story first. Put translation after a divider so the learner can read English first.
 
+**Full-mode deliverable.** In Full mode, deliver both the Markdown session and the built HTML reading page. Build the HTML after the Markdown passes coverage and review; open it for the learner. Skip HTML only when the user explicitly says they want text only. Do not treat HTML as an optional extra. Write the Chinese translation sentence-aligned per paragraph from the first draft so the `逐句` switch works; if the sentence counts differ, fix the translation, do not ship a disabled button.
+
 ## Full vs Lite mode
 
 ### Full mode
@@ -224,10 +228,10 @@ Keep the story first. Put translation after a divider so the learner can read En
 Use when the environment has code execution and file access.
 
 - Run `scripts/check_coverage.py`.
-- Write output files when the user wants them.
+- Write the Markdown session file and, by default, the HTML reading page.
 - Batch multiple groups.
 - Export Anki/CSV.
-- Export a standalone HTML reading page with `scripts/build_html.py` (see below).
+- Build the standalone HTML reading page with `scripts/pipeline.py` (see below). This is the default Full-mode deliverable; skip it only when the user explicitly asks for text only.
 
 ### Lite mode
 
@@ -241,7 +245,7 @@ Use when the environment is a chat app with no code execution.
 
 ## HTML reading page
 
-The HTML page is an **export**, not a second source. Generate and verify the Markdown session first, then build:
+The HTML page is the default Full-mode deliverable — an **export**, not a second source. Generate and verify the Markdown session first, then build it. Skip only when the user explicitly says they want text only. Write Chinese translations sentence-aligned per paragraph; if the counts differ, fix the translation rather than shipping a disabled `逐句` switch.
 
 ```bash
 # optional: fetch US IPA once; the result is cached

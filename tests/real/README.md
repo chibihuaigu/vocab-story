@@ -12,6 +12,7 @@
 - `v3-polysemy-8.md` — `bank` + `coach` 各双义。
 - `v3-unrelated-8.md` — 8 个跨领域词（单世界，无微型语境）。
 - `v3-hard-8.md` — 8 个抽象难词。
+- Full 模式真实生成必须同时产出 HTML（pipeline 构建并在浏览器打开）；只交 Markdown 记为失败，除非用户明确说不要 HTML。
 - 每次重跑请新建文件名，不要覆盖旧结果；旧结果是调参依据。
 
 检查：

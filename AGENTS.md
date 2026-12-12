@@ -16,6 +16,7 @@
 - 单个 session 覆盖/检索门：`python3 scripts/check_coverage.py --words WORDS.txt --session SESSION.md --require-practice`
 - 卡片内部一致性：`python3 scripts/check_consistency.py SESSION.md`
 - HTML：Markdown 定稿后跑 `python3 scripts/pipeline.py --session SESSION.md --words WORDS.txt --out OUT.html [--ipa IPA.json]`；一次构建，不要每改一点 CSS 就重建。
+- Full 模式交付默认包含 HTML：Markdown 定稿后跑 pipeline，并在浏览器打开验收；只交 Markdown 视为未完成，除非用户明确说不要 HTML。
 - 结构检查只看 pipeline/`--verify` 的 JSON；语义质量必须走 `references/review.md` 的新上下文复检。
 
 ## 已验证的坑
@@ -25,6 +26,7 @@
 - `tests/real/current-daily-10.md` 是当前示例；`tests/real/v3-*` 是旧 prompt 的历史证据，不要当当前规范，也不要覆盖旧结果（重跑新建文件）。
 - 不要相信“脚本已运行”的自报；orchestrator 必须实际执行并粘贴 stdout（案例见 `tests/real/README.md`）。
 - HTML 只做一轮浏览器验收：console、组数/词数/IPA、逐段/逐句、390px；不要反复把完整模板或生成页读回上下文。
+- HTML 不是可选加分项：`references/prompt.md`、`SKILL.md`、`README.md` 必须一致写成 Full 模式默认交付；否则模型会停在 Markdown（2026-12-12 实际发生）。
 - 不提交 `HANDOFF.md`、`dist/*.zip`、`spike/`、`.env`、`private/`、`__pycache__`、`.DS_Store`。用户明确确认前不要 commit/push；发布 tag/Release 同样要确认。
 
 ## 改动规则
@@ -33,7 +35,7 @@
 - 改 prompt 后用至少三组代表词表重跑：正常、错误/多义、不相关/难词；检查覆盖 100%、目标密度 3%–6%、`## 输入检查`、多义分行、练习题可答。
 - 核心内容门：每个目标词必须进入完形/回忆/输出之一；改错、答案区、model answer 不算。覆盖是 session 级；10 是默认不是配额（8–12 正常）；多义默认一个（B2+ 最多两个、分语境）。
 - 非目标词必须低于学习者水平；脚本不查，人工审。词表拼写/释义/词性错误要指出，不悄悄改。
-- Full 模式可以跑脚本；Lite 模式必须明确写“脚本未运行”。
+- Full 模式默认跑脚本并构建 HTML；Lite 模式必须明确写“脚本未运行”。
 - 用户偏好效果优先，不默认最小改动；大改可以，但要讲清风险；交付前跑测试，不要只说“应该没问题”。
 
 ## 发布

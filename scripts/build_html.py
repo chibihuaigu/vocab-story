@@ -293,6 +293,10 @@ def esc(value: str) -> str:
     return html.escape(value, quote=True)
 
 
+def render_inline(value: str) -> str:
+    return re.sub(r"`([^`]+)`", r"<code>\1</code>", esc(value))
+
+
 def render_story_paragraph(paragraph: str, keys: list[str], forms: dict[str, str], warnings: list[str]) -> str:
     pieces = re.split(r"(\*\*.+?\*\*)", paragraph)
     out = []
@@ -468,7 +472,6 @@ def render_group(group: dict[str, Any], keys: list[str], forms: dict[str, str], 
       <div class="group-head">
         <span class="group-num">{number:02d}</span>
         <div>
-          <div class="station-place">GROUP {number:02d}</div>
           <h2>{esc(group["title"])}</h2>
           <p class="group-sub">{word_count} 词 · 可切换逐段/逐句中文</p>
         </div>
@@ -498,7 +501,7 @@ def render_group(group: dict[str, Any], keys: list[str], forms: dict[str, str], 
       <div class="tasks">
         <h3>学习任务</h3>
         {task_html}
-        <p class="review">{esc(review)}</p>
+        <p class="review">{render_inline(review)}</p>
       </div>
     </section>"""
 
@@ -582,27 +585,24 @@ def render_header(meta: dict[str, Any], target_count: int, group_count: int, has
         lede += "部分背景词也有内置简版卡。"
     return f"""
   <header class="top">
-    <div class="chart-bar"><span>VOCAB-STORY</span><span>READING / 01–{group_count:02d}</span><span>FIELD NOTES</span></div>
-    <div class="eyebrow">vocab-story · {esc(meta['subtitle'])}</div>
-    <div class="title-row">
-      <h1>{esc(meta['title'])}</h1>
-      <div class="coords">{esc(meta['subtitle'])}<br><span>{target_count} TARGET WORDS</span></div>
-    </div>
+    <div class="eyebrow">vocab-story · reading</div>
+    <h1>{esc(meta['title'])}</h1>
     <p class="lede">{lede}</p>
     <div class="meta">
       <span class="pill">{esc(meta['level'])}</span>
       <span class="pill">{group_count} 组</span>
       <span class="pill">{target_count} 个目标词</span>
       <span id="progress">目标词卡 0 / {target_count}</span>
-      <span class="pill" id="looked">查过 0 词</span>
+      <span id="looked">查过 0 词</span>
     </div>
     <div class="progress-thin"><span id="progress-fill"></span></div>
-    <div class="legend">{legend}</div>
-    <div class="gauge" id="gauge" aria-hidden="true"></div>
-    <div class="controls">
-      <button class="btn ghost" id="font-down" aria-label="A− 缩小字号">A−</button>
-      <button class="btn ghost" id="font-up" aria-label="A+ 放大字号">A+</button>
-      <button class="btn ghost" id="print-page">打印</button>
+    <div class="top-actions">
+      <div class="legend">{legend}</div>
+      <div class="controls">
+        <button class="btn ghost" id="font-down" aria-label="A− 缩小字号">A−</button>
+        <button class="btn ghost" id="font-up" aria-label="A+ 放大字号">A+</button>
+        <button class="btn ghost" id="print-page">打印</button>
+      </div>
     </div>
   </header>"""
 
