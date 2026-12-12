@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.1.3 — 2026-12-12
 
 - Full mode now defaults to Markdown + HTML. The HTML reading page is no longer an optional export; skip it only when the user explicitly asks for text only. Full-mode Chinese translations must be sentence-aligned so the `逐句` switch is enabled.
 - UI redesign: the reader and word card now share one cool-paper/pine/amber system, with a centered dialog on desktop, a bottom sheet on mobile, compact SVG actions, a clearer online-dictionary card, improved cloze/review/table states, keyboard focus trapping, and a re-skinned docs landing page.

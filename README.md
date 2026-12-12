@@ -203,7 +203,7 @@ python3 scripts/pipeline.py \
 
 ## 当前状态
 
-- 版本：**v1.1.2 已发布**（2026-12-12）；上一版 v1.1.1。
+- 版本：**v1.1.3 已发布**（2026-12-12）；上一版 v1.1.2。
 - 测试：`python3 tests/run_tests.py` **31/31 通过**。
 - 公开扫描：`python3 scripts/check_public.py` 通过。
 - 真实 session：`tests/real/current-daily-10.md` 是 2026-12-09 用当前 prompt 生成、2026-12-12 修订覆盖位置/改错/日期；另有 daily / business / mixed / errors / polysemy / unrelated / hard 七组历史输出，见 `tests/real/README.md`。

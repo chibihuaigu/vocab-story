@@ -2,7 +2,7 @@
 name: vocab-story
 description: Use when the user gives a word list and wants a short story, Chinese translation, coverage table, retrieval exercises, spaced review, or an HTML reading page; triggers include 单词短文, 单词故事, 编故事, vocabulary story, word list story, 背单词短文, 英文单词记忆.
 metadata:
-  version: 1.1.2
+  version: 1.1.3
 ---
 
 # vocab-story
