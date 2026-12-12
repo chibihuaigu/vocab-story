@@ -1,7 +1,7 @@
 # 可访问性 / Accessibility
 
 > 目标：WCAG 2.2 AA 的方向；当前是自动化检查 + 人工抽查，不是正式合规认证。
-> 最后更新：2026-12-09。
+> 最后更新：2026-12-12。
 
 ## 已检查
 
@@ -17,7 +17,7 @@
 
 ## 自动化证据
 
-2026-12-09，本地 `docs/demo.html`，通过应用内 Chromium Lighthouse（移动/桌面默认设置）：
+2026-12-12，线上 `https://chibihuaigu.github.io/vocab-story/demo.html`，通过应用内 Chromium Lighthouse（移动/桌面默认设置）；console 0 errors，1000px 无横向溢出：
 
 | 项目 | 分数 |
 |---|---|
