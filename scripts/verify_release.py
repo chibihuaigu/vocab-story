@@ -59,6 +59,26 @@ def check_public(checks: list[dict[str, Any]]) -> None:
     )
 
 
+def check_frontmatter(checks: list[dict[str, Any]]) -> None:
+    result = run([PYTHON, "scripts/check_frontmatter.py"], timeout=30)
+    add(
+        checks,
+        "frontmatter-valid",
+        result.returncode == 0,
+        (result.stdout + result.stderr).strip()[-300:],
+    )
+
+
+def check_js(checks: list[dict[str, Any]]) -> None:
+    result = run([PYTHON, "scripts/check_js.py"], timeout=60)
+    add(
+        checks,
+        "inline-js-syntax",
+        result.returncode == 0,
+        (result.stdout + result.stderr).strip()[-300:],
+    )
+
+
 def check_pipeline(
     checks: list[dict[str, Any]],
     name: str,
@@ -115,6 +135,35 @@ def check_version(checks: list[dict[str, Any]]) -> None:
     add(checks, "release-version-consistency", ok, json.dumps(versions, ensure_ascii=False))
 
 
+def check_demo_fresh(checks: list[dict[str, Any]]) -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "demo.html"
+        result = run(
+            [
+                PYTHON,
+                "scripts/pipeline.py",
+                "--session",
+                "tests/real/current-daily-10.md",
+                "--words",
+                "tests/cases/daily-10.txt",
+                "--out",
+                str(out),
+                "--ipa",
+                "docs/demo.ipa.json",
+                "--title",
+                "Daily 10 · 日常 10 词",
+            ],
+            timeout=120,
+        )
+        same = result.returncode == 0 and out.exists() and out.read_bytes() == (ROOT / "docs/demo.html").read_bytes()
+        add(
+            checks,
+            "demo-byte-identical",
+            same,
+            "docs/demo.html matches a fresh build" if same else "docs/demo.html is stale or the build failed",
+        )
+
+
 def check_static(checks: list[dict[str, Any]]) -> None:
     required = [
         "QUALITY.md",
@@ -129,6 +178,8 @@ def check_static(checks: list[dict[str, Any]]) -> None:
         ".github/workflows/pages.yml",
         "templates/reader.html",
         "scripts/build_html.py",
+        "scripts/check_frontmatter.py",
+        "scripts/check_js.py",
         "scripts/fuzz_contract.py",
         "scripts/model_review.py",
         "scripts/check_consistency.py",
@@ -200,15 +251,30 @@ def main(argv: list[str] | None = None) -> int:
     checks: list[dict[str, Any]] = []
     check_tests(checks)
     check_public(checks)
+    check_frontmatter(checks)
+    check_js(checks)
     fuzz = run([PYTHON, "scripts/fuzz_contract.py", "--all-ascii"], timeout=120)
     add(checks, "html-escaping-fuzz", fuzz.returncode == 0, fuzz.stdout.strip()[-200:])
     model = run([PYTHON, "scripts/model_review.py"], timeout=60)
     add(checks, "review-state-model", model.returncode == 0, model.stdout.strip()[-200:])
-    consistency = run(
+    consistency_current = run(
         [
             PYTHON,
             "scripts/check_consistency.py",
             "tests/real/current-daily-10.md",
+        ],
+        timeout=60,
+    )
+    add(
+        checks,
+        "session-consistency-current",
+        consistency_current.returncode == 0,
+        consistency_current.stdout.strip()[-200:],
+    )
+    consistency_history = run(
+        [
+            PYTHON,
+            "scripts/check_consistency.py",
             "tests/fixtures/daily-10-session.md",
             "tests/real/v3-business-10.md",
             "tests/real/v3-daily-10.md",
@@ -220,7 +286,12 @@ def main(argv: list[str] | None = None) -> int:
         ],
         timeout=60,
     )
-    add(checks, "session-consistency", consistency.returncode == 0, consistency.stdout.strip()[-200:])
+    add(
+        checks,
+        "session-consistency-history",
+        consistency_history.returncode == 0,
+        consistency_history.stdout.strip()[-200:],
+    )
     check_pipeline(
         checks,
         "pipeline-current",
@@ -244,6 +315,7 @@ def main(argv: list[str] | None = None) -> int:
         "mixed.html",
     )
     check_static(checks)
+    check_demo_fresh(checks)
     check_version(checks)
 
     ok = all(item["ok"] for item in checks)

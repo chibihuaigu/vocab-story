@@ -159,6 +159,10 @@ def _plural(word: str) -> list[str]:
     return out
 
 
+def _vowel_groups(word: str) -> int:
+    return len(re.findall(r"[aeiouy]+", word))
+
+
 def _past(word: str) -> list[str]:
     out: list[str] = []
     if word.endswith("e"):
@@ -167,6 +171,7 @@ def _past(word: str) -> list[str]:
         out.append(word[:-1] + "ied")
     elif (
         len(word) >= 3
+        and _vowel_groups(word) == 1
         and word[-1] not in "aeiouwxy"
         and word[-2] in "aeiou"
         and word[-3] not in "aeiou"
@@ -185,6 +190,7 @@ def _ing(word: str) -> list[str]:
         out.append(word[:-1] + "ing")
     elif (
         len(word) >= 3
+        and _vowel_groups(word) == 1
         and word[-1] not in "aeiouwxy"
         and word[-2] in "aeiou"
         and word[-3] not in "aeiou"
@@ -203,6 +209,7 @@ def _comparative(word: str) -> list[str]:
         out.extend([word[:-1] + "ier", word[:-1] + "iest"])
     elif (
         len(word) >= 3
+        and _vowel_groups(word) == 1
         and word[-1] not in "aeiouwxy"
         and word[-2] in "aeiou"
         and word[-3] not in "aeiou"
@@ -410,6 +417,18 @@ def numbered_questions(task_block: str, label: str) -> list[str]:
     return re.findall(r"(?m)^\s*(\d+)\.\s", match.group(1))
 
 
+def numbered_item_texts(task_block: str, label: str) -> dict[str, str]:
+    match = re.search(
+        rf"(?ms)^###\s*\d+\.\s*{label}.*?\n(.*?)(?=^###\s|\Z)", task_block
+    )
+    if not match:
+        return {}
+    out: dict[str, str] = {}
+    for item in re.finditer(r"(?m)^\s*(\d+)\.\s*(.*)$", match.group(1)):
+        out[item.group(1)] = item.group(2).strip()
+    return out
+
+
 def numbered_answers(answers_block: str, label: str) -> list[str]:
     match = re.search(rf"- {label}：(.*?)(?=\n- [^\n]+：|\Z)", answers_block, re.S)
     if not match:
@@ -509,6 +528,15 @@ def analyze(
     if session_text is not None and not recycled:
         recycled = extract_recycled_words(session_text, words)
     recycled = recycled or []
+    form_invalid: list[str] = []
+    for key, forms in form_map.items():
+        word = next((value for value in words if normalize(value) == key), None)
+        if word is None:
+            continue
+        allowed = set(variants(word, allows_comparative(pos_map.get(key, ""))))
+        for form in forms:
+            if form and form not in allowed:
+                form_invalid.append(f"{word}->{form}")
     results: list[dict[str, Any]] = []
     total_target_occurrences = 0
     total_target_tokens = 0
@@ -549,6 +577,7 @@ def analyze(
         recycled_occurrences += len(body_matches)
         recycled_tokens += sum(len(match[2].split()) for match in body_matches)
         recycled_results.append({"word": word, "body_count": len(body_matches)})
+    recycled_missing = [r["word"] for r in recycled_results if r["body_count"] == 0]
 
     density = (total_target_tokens / total_words) if total_words else 0.0
     density_with_recycled = (
@@ -567,7 +596,9 @@ def analyze(
     practice_phrase_only: list[str] = []
     practice_answer_mismatch: list[str] = []
     practice_answer_invalid: list[str] = []
+    practice_bad_items: list[str] = []
     practice_output_count: list[str] = []
+    practice_output_duplicate: list[str] = []
     practice_output_unknown: list[str] = []
     if session_text is not None:
         practice_text = extract_practice_text(session_text)
@@ -579,12 +610,24 @@ def analyze(
             for label in ("完形", "回忆"):
                 questions = numbered_questions(task, label)
                 answer_numbers = numbered_answers(answers, label)
+                item_texts = numbered_item_texts(task, label)
                 if not questions:
                     practice_answer_mismatch.append(f"{label}: missing task")
                 elif questions != answer_numbers:
                     practice_answer_mismatch.append(
                         f"{label}: questions {questions or 'none'} / answers {answer_numbers or 'none'}"
                     )
+                for question_number in questions:
+                    item_text = item_texts.get(question_number, "")
+                    if label == "完形":
+                        if not re.search(r"_{3,}", item_text):
+                            practice_bad_items.append(f"完形 {question_number}: missing blank")
+                        elif len(re.findall(r"[A-Za-z]+", re.sub(r"_{3,}", " ", item_text))) < 3:
+                            practice_bad_items.append(f"完形 {question_number}: too little context")
+                    else:
+                        context = re.sub(r"_{3,}", "", item_text).strip(" .;→")
+                        if len(context) < 2:
+                            practice_bad_items.append(f"回忆 {question_number}: missing context")
                 for answer_text in numbered_answer_texts(answers, label):
                     if not valid_answer_text(answer_text, words, form_map, recycled):
                         practice_answer_invalid.append(f"{label}: {answer_text}")
@@ -595,6 +638,12 @@ def analyze(
                 practice_output_count.append(
                     f"output has {actual} words; allowed 3-5 (stated {low}-{high})"
                 )
+            output_keys = [normalize(word) for word in output_words]
+            # Tiny two-target fixtures need a repeated word to reach the
+            # documented 3-word output minimum; for normal sessions duplicates
+            # are not a useful retrieval task.
+            if len({normalize(word) for word in words}) >= 3 and len(output_keys) != len(set(output_keys)):
+                practice_output_duplicate.append("output word list contains duplicates")
             known_output = {normalize(word) for word in list(words) + list(recycled)}
             for forms in form_map.values():
                 known_output.update(forms)
@@ -617,7 +666,9 @@ def analyze(
         and not practice_phrase_only
         and not practice_answer_mismatch
         and not practice_answer_invalid
+        and not practice_bad_items
         and not practice_output_count
+        and not practice_output_duplicate
         and not practice_output_unknown
     )
     passed = (
@@ -626,6 +677,8 @@ def analyze(
         and not structure_missing
         and not table_missing
         and not form_unlogged
+        and not form_invalid
+        and not recycled_missing
         and (practice_ok if require_practice else True)
     )
 
@@ -640,18 +693,22 @@ def analyze(
         "target_tokens": total_target_tokens,
         "density_with_recycled": round(density_with_recycled, 4),
         "recycled": recycled_results,
+        "recycled_missing": recycled_missing,
         "recycled_occurrences": recycled_occurrences,
         "recycled_tokens": recycled_tokens,
         "missing": missing,
         "form_changed": form_changed,
         "form_unlogged": form_unlogged,
+        "form_invalid": form_invalid,
         "structure_missing": structure_missing,
         "table_missing": table_missing,
         "practice_missing": practice_missing,
         "practice_phrase_only": practice_phrase_only,
         "practice_answer_mismatch": practice_answer_mismatch,
         "practice_answer_invalid": practice_answer_invalid,
+        "practice_bad_items": practice_bad_items,
         "practice_output_count": practice_output_count,
+        "practice_output_duplicate": practice_output_duplicate,
         "practice_output_unknown": practice_output_unknown,
         "words": results,
     }
@@ -670,6 +727,8 @@ def print_human(report: dict[str, Any]) -> None:
         f"(target {lo * 100:.1f}%-{hi * 100:.1f}%)"
     )
     print(f"Words: {report['total_words']}; target occurrences: {report['target_occurrences']}; target tokens: {report['target_tokens']}")
+    if report["recycled_missing"]:
+        print("Recycled words missing from body: " + ", ".join(report["recycled_missing"]))
     recycled_used = [r["word"] for r in report["recycled"] if r["body_count"]]
     if recycled_used:
         print("Recycled: " + ", ".join(recycled_used))
@@ -686,6 +745,8 @@ def print_human(report: dict[str, Any]) -> None:
         print("Form changed: " + ", ".join(report["form_changed"]))
     if report["form_unlogged"]:
         print("Form change not logged: " + ", ".join(report["form_unlogged"]))
+    if report["form_invalid"]:
+        print("Invalid form mapping: " + ", ".join(report["form_invalid"]))
     if report["structure_missing"]:
         print("Missing sections: " + ", ".join(report["structure_missing"]))
     if report["table_missing"]:
@@ -694,6 +755,10 @@ def print_human(report: dict[str, Any]) -> None:
         print("Practice missing: " + ", ".join(report["practice_missing"]))
     if report["practice_phrase_only"]:
         print("Practice phrase-only: " + ", ".join(report["practice_phrase_only"]))
+    if report["practice_bad_items"]:
+        print("Practice bad items: " + ", ".join(report["practice_bad_items"]))
+    if report["practice_output_duplicate"]:
+        print("Practice output duplicate: " + ", ".join(report["practice_output_duplicate"]))
     if report["practice_missing"] or report["practice_phrase_only"]:
         print("Practice gaps (use --require-practice to gate)")
     if report["pass"]:

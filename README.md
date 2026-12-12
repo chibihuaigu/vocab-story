@@ -10,13 +10,13 @@
 
 ## 先看成品
 
-- **在线示例**：<https://chibihuaigu.github.io/vocab-story/>（首次使用需在仓库 Settings → Pages 选择 GitHub Actions；未开启时见下面的本地预览）
+- **在线示例**：<https://chibihuaigu.github.io/vocab-story/>
 - **本地预览**：下载 `docs/demo.html`，用浏览器打开。
 - **真实课程文本**：`tests/real/` 里的 Markdown 是历史模型输出，不是手写样稿；其中部分文件写在当前规则之前，`tests/real/README.md` 有说明。
 
 ## 为什么不是又一个 AI 故事生成器
 
-- **每个词都被核对过**：`check_coverage.py` 检查是否漏词、密度是否在 3%–6%、每个目标词是否进入检索任务。
+- **覆盖和练习做了机械核对**：`check_coverage.py` 检查是否漏词、密度是否在 3%–6%、每个目标词是否进入检索任务；语义和自然度仍需独立复检。
 - **不是只给故事**：每课包含中文翻译、覆盖表、完形、回忆、输出、改错和复习队列。
 - **能落到 HTML**：生成的阅读页有目标词卡、IPA、逐段/逐句中文、完形检查、输出自查和复习队列；手机也能读。
 - **词表先体检**：收到词表先判断拼写/释义/常用度；常用度分 A 常用 / B 偏窄 / C 不建议 / D 待确认，C/D 会先问你，不悄悄改词。
@@ -201,11 +201,11 @@ python3 scripts/pipeline.py \
 
 ## 当前状态
 
-- 版本：**v1.1.0 已发布**（2026-12-09）；上一版 v1.0.0。
-- 测试：`python3 tests/run_tests.py` **25/25 通过**。
+- 版本：**v1.1.1 已发布**（2026-12-12）；上一版 v1.1.0。
+- 测试：`python3 tests/run_tests.py` **31/31 通过**。
 - 公开扫描：`python3 scripts/check_public.py` 通过。
-- 真实 session：`tests/real/current-daily-10.md` 是 2026-12-09 用当前 prompt 生成；另有 daily / business / mixed / errors / polysemy / unrelated / hard 七组历史输出，见 `tests/real/README.md`。
-- 已验证环境：Python 3.12 CI、Python 3.13 本机、Chromium（Playwright，1280px / 390px）。
+- 真实 session：`tests/real/current-daily-10.md` 是 2026-12-09 用当前 prompt 生成、2026-12-12 修订覆盖位置/改错/日期；另有 daily / business / mixed / errors / polysemy / unrelated / hard 七组历史输出，见 `tests/real/README.md`。
+- 已验证环境：Python 3.9 / 3.12 CI、Python 3.13 本机、Chromium（Playwright，1280px / 390px）；`verify_release.py` 另需 Node 做 JS 语法检查。
 - 未验证：豆包真机、Claude Code / ChatGPT 全量安装、学习者效果实验。
 - 开发交接在本地 `HANDOFF.md`（不随仓库发布）；发布与隐私检查见 `PUBLISH.md`。
 

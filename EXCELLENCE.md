@@ -12,8 +12,8 @@
 
 这是我在**一个人、一个仓库、无学习者样本、无真机矩阵**的条件下，能诚实定义并执行的上限。它不是字面完美，而是“把能验证的做到最强”：
 
-- **A. 硬约束**：P1–P6、P10–P13 全部 Tested；0 blocker / 0 major。
-- **B. 自动化证据**：25/25 测试；624 个 printable-ASCII/危险字段 fuzz；8432 个复习状态/序列模型检查；三条 pipeline；public scan。
+- **A. 硬约束**：P1–P6、P10–P13 的机械属性全部 Tested；P1/P13 的语义部分归 P7 Reviewed；0 blocker / 0 major。
+- **B. 自动化证据**：31/31 测试；624 个 printable-ASCII/危险字段 fuzz；8432 个复习状态/序列模型检查；三条 pipeline；public scan。
 - **C. 可访问性**：Lighthouse Accessibility / Best Practices / SEO 均 1.00；标签/描述/键盘/打印/390px 已检查。
 - **D. 隐私与控制**：数据流表、按课程本地存储、无 `window.name`、查词缓存可清除、过期复习不排到过去。
 - **E. 语义**：独立复检 + AI proxy 英文/翻译审校（Reviewed），不冒充人类母语者/翻译认证。

@@ -2401,23 +2401,27 @@
 
   function downloadReviewICS(state) {
     if (!state) return;
-    const title = state.title || sessionTitle();
-    const start = state.createdAt || localISO();
-    const today = localISO();
-    const base = start < today ? today : start;
     const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
-    const events = [[3, 2], [7, 6], [14, 13]].map(([day, offset]) => {
-      const date = addDays(base, offset).replace(/-/g, "");
-      return [
-        "BEGIN:VEVENT",
-        "UID:" + SESSION_ID + "-day" + day + "@vocab-story",
-        "DTSTAMP:" + stamp,
-        "DTSTART;VALUE=DATE:" + date,
-        "SUMMARY:" + icsEscape("vocab-story 复习：" + title + "（Day " + day + "）"),
-        "DESCRIPTION:" + icsEscape("打开课程页面复习：" + location.href),
-        "END:VEVENT",
-      ].join("\r\n");
-    }).join("\r\n");
+    const events = Object.entries(state.words || {})
+      .filter(([, item]) => item && item.stage < 3 && /^\d{4}-\d{2}-\d{2}$/.test(item.due || ""))
+      .sort((a, b) => String(a[1].due).localeCompare(String(b[1].due)))
+      .map(([key, item]) => {
+        const day = item.stage === 0 ? 3 : item.stage === 1 ? 7 : 14;
+        const date = item.due.replace(/-/g, "");
+        return [
+          "BEGIN:VEVENT",
+          "UID:" + SESSION_ID + "-" + encodeURIComponent(key) + "@vocab-story",
+          "DTSTAMP:" + stamp,
+          "DTSTART;VALUE=DATE:" + date,
+          "SUMMARY:" + icsEscape("vocab-story 复习：" + (item.word || key) + "（Day " + day + "）"),
+          "DESCRIPTION:" + icsEscape("打开课程页面复习：" + location.href),
+          "END:VEVENT",
+        ].join("\r\n");
+      }).join("\r\n");
+    if (!events) {
+      toast("没有待复习的词");
+      return;
+    }
     const body = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",

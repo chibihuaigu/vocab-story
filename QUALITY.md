@@ -29,21 +29,21 @@
 
 | ID | 属性 | 验证方式 | 当前证据 |
 |---|---|---|---|
-| P1 | 覆盖 + 检索闸门：每个目标进入真实检索；缺目标/缺答案/无输出/额外答案会失败 | `tests/run_tests.py`、`verify_release.py` | Tested |
-| P2 | HTML 安全：用户内容不产生脚本执行/脚本中断 | XSS/`<!--`/撇号回归测试、60 个危险字段 + 624 个 printable-ASCII fuzz、`verify_release.py` | Tested |
+| P1 | 覆盖 + 检索闸门：每个目标进入真实检索；空题/浅题/重复输出/缺答案/无输出/额外答案会失败 | `tests/run_tests.py`、`verify_release.py` | Tested（结构；答案语义仍由 P7 复检） |
+| P2 | HTML 安全：用户内容不产生脚本执行/脚本中断 | marker-injection 回归、624 个 printable-ASCII fuzz、`verify_release.py` | Tested |
 | P3 | 复习数据只在本机、按课程分开、无 `window.name` | 静态检查 + 浏览器 | Tested |
-| P4 | 复习日期不排到过去；Day 3/7/14 = +2/+6/+13；ICS 未来化 | 浏览器 + 有限状态模型检查（8432 例） | Tested + model-checked |
+| P4 | 复习日期完整；Day 1/3/7/14 = +2/+6/+13；新生成可用 `--require-future`；ICS 用实际 due | 日期回归 + 有限状态模型（8432 例） | Tested + model-checked（静态示例是快照） |
 | P5 | 真实 session 可构建 HTML：`第 N 集`、微型语境、4/5 列输入表 | 真实 session 构建测试 | Tested |
 | P6 | IPA 可选：缺 IPA 默认通过，`--require-ipa` 才严格失败 | `tests/run_tests.py` | Tested |
 | P7 | 英文/中文/教学语义：自然度、义项、翻译、练习可答 | 独立复检 + AI proxy 英文/翻译审校 + 人工抽查 | Reviewed（不是证明，也不是人类母语者认证） |
 | P8 | 学习效果：学习者是否真的记得/用得出 | 需要随机对照/延迟后测；材料生成器已就绪 | Unknown |
 | P9 | 真机/网络：豆包真机、真实打印机、有道失败 | 需要设备/网络实测 | Unknown（部分模拟） |
-| P10 | 示例与发布页：demo 可复现、Pages 部署 | `docs/demo.html` + Pages workflow | Tested at deploy time |
+| P10 | 示例与发布页：demo byte-identical、inline JS 可解析、Pages 先过门再部署 | `verify_release.py` + Pages workflow | Tested |
 | P11 | 可访问性：自动审计无失败、标签/描述一致 | Lighthouse + 静态检查 | Tested（自动；屏幕阅读器仍 Unknown） |
 | P12 | 隐私控制：本地复习/查词缓存可清除 | 静态检查 + 浏览器 | Tested |
-| P13 | 卡片内部一致：故事/翻译/覆盖表/单词表/题数/日期互相一致 | `check_consistency.py` | Tested |
+| P13 | 卡片机械一致：覆盖位置/词形/题数/日期/核心义项互相一致 | `check_consistency.py` | Tested（机械；语义 nuance 仍由 P7 复检） |
 
-**发布判定：** P1–P6、P10–P13 为 Tested，P7 为 Reviewed，P8/P9 明确 Unknown，且 0 blocker / 0 major。
+**发布判定：** P1–P6、P10–P13 的**机械属性**为 Tested；P1/P13 的语义正确性归 P7 Reviewed；P8/P9 明确 Unknown，且 0 blocker / 0 major。
 **不声称：** “数学证明的完美”“零质量损失”“已被证明提分”。
 **为什么不用数学证明：** 数学证明要求形式化规格和所有情况推导；语言自然度、教学效果、市场接受度不是封闭公理系统，无法用同一标准证明。把它们标成 Reviewed/Unknown，比假装证明更诚实。
 
@@ -114,7 +114,7 @@
 - **HTML 结构**：`第 N 集` 不能构建、微型语境丢失、缺目标/缺完形答案可通过、缺 IPA 硬失败；均已修复并加测试。
 - **内容规则**：常用度 A/B/C/D 矛盾、改错答案过宽、5 词产出承诺过满、复习日期不一致；已收紧规则和示例。
 
-当前证据：`tests/run_tests.py` **25/25**；`check_public.py` 通过；`current-daily-10` / daily fixture / `v3-mixed-12-ep2`（不带 `--words`）pipeline `ok`；`docs/demo.html` 与源文件可复现；浏览器 1280px / 390px、print 模拟通过。
+当前证据：`tests/run_tests.py` **31/31**；`check_public.py` 通过；`current-daily-10` / daily fixture / `v3-mixed-12-ep2`（不带 `--words`）pipeline `ok`；`docs/demo.html` 与源文件可复现；浏览器 1280px / 390px、print 模拟通过。
 
 ## 2026-12-09 最终 release gate
 
@@ -125,4 +125,19 @@
 
 发布候选版状态：**已提交 `02383fb` 并推送 `main`；GitHub Pages 已部署：<https://chibihuaigu.github.io/vocab-story/>。**
 
-可执行校验：`python3 scripts/verify_release.py` → **PASS**（25/25 tests、public scan、current/daily/mixed pipeline、HTML 隐私/转义/复习队列/可访问性/缓存控制静态检查）。
+可执行校验：`python3 scripts/verify_release.py` → **PASS**（31/31 tests、public scan、current/daily/mixed pipeline、HTML 隐私/转义/复习队列/可访问性/缓存控制静态检查）。
+
+## 2026-12-12 v1.1.1 对抗修复门
+
+独立对抗审查发现并修复：
+
+- `SKILL.md` frontmatter 非法 YAML（严格 loader 会拒绝）；新增 PyYAML/schema 门。
+- 保留 marker 注入导致 HTML XSS；先替换模板 marker，再插入用户内容，并拒绝保留 marker。
+- 任意形式映射可伪造 100% 覆盖；只接受已知屈折/不规则形式。
+- 空题/浅题/重复输出词/缺答案可通过；新增结构门与回归测试。
+- 日期缺失/错位、覆盖位置错误、recycled 词未进正文；新增检查。
+- stale demo 和 inline JS 语法错误可通过；新增 byte compare 与 `node --check`。
+- Pages 与 tests 独立、`main` 无保护；Pages 现在先跑 `verify_release.py`。
+- 当前示例的 `borrow`/`stain` 位置、改错第 3 题、`cozy` 提示和日期已修正。
+
+可执行校验：`python3 scripts/verify_release.py` → **PASS**（31/31 tests、frontmatter、inline JS、demo byte compare、三条 pipeline、public scan）。

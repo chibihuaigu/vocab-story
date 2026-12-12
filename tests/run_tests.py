@@ -17,7 +17,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import build_html as bh  # noqa: E402
+import check_consistency as cci  # noqa: E402
 import check_coverage as cc  # noqa: E402
+import check_frontmatter as cfm  # noqa: E402
 import export_anki as ea  # noqa: E402
 import pipeline  # noqa: E402
 import make_study_pack as sp  # noqa: E402
@@ -90,6 +92,32 @@ She **ran** home.
     assert report["coverage_count"] == "1/1", report
 
 
+def test_rejects_unrelated_form_mapping() -> None:
+    source = (ROOT / "tests/fixtures/daily-10-session.md").read_text(encoding="utf-8")
+    text = source.replace("**commute**", "**dog**", 1)
+    text = text.replace(
+        "| commute | commute | 第 1 段第 1 句 | 通勤 | 无 |",
+        "| commute | dog | 第 1 段第 1 句 | 通勤 | 无 |",
+        1,
+    )
+    text += "\n## 形式调整说明\n\n| 原词 | 使用形式 | 说明 |\n|---|---|---|\n| commute | dog | test |\n"
+    words = cc.parse_words(ROOT / "tests/cases/daily-10.txt")
+    report = cc.analyze(
+        words,
+        cc.extract_body(text),
+        text,
+        min_density=0.03,
+        max_density=0.06,
+        require_practice=True,
+    )
+    assert not report["pass"], report
+    assert "commute->dog" in report["form_invalid"], report
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "wrong-form.md"
+        path.write_text(text, encoding="utf-8")
+        assert not cci.check_session(path)["ok"]
+
+
 def test_micro_context_counts_for_coverage() -> None:
     words = ["commute", "serendipity"]
     session = """
@@ -158,6 +186,18 @@ Maya paid the **bill**, fixed the **stain**, and kept the **receipt**.
     assert report["recycled_occurrences"] == 1, report
     assert report["density_with_recycled"] > 0.2 > report["density"], report
     assert report["pass"], report
+
+    missing = session.replace("| receipt | 小票 | 小票 |", "| umbrella | 雨伞 | 雨伞 |")
+    missing_report = cc.analyze(
+        words,
+        cc.extract_body(missing),
+        session_text=missing,
+        min_density=0.01,
+        max_density=0.2,
+        recycled=cc.extract_recycled_words(missing, words),
+    )
+    assert not missing_report["pass"], missing_report
+    assert missing_report["recycled_missing"] == ["umbrella"], missing_report
 
 
 def test_parse_words_with_gloss() -> None:
@@ -275,6 +315,8 @@ def test_skill_frontmatter() -> None:
     assert text.startswith("---"), text[:20]
     assert "name: vocab-story" in text
     assert "description: Use when" in text
+    result = cfm.check(ROOT / "SKILL.md")
+    assert result["ok"], result
 
 
 def test_real_sessions_pass() -> None:
@@ -355,6 +397,82 @@ She wandered through the **laid-back ancient town** and felt **laid-back**.
         require_practice=True,
     )
     assert report["pass"], report
+
+
+def test_rejects_bad_review_dates() -> None:
+    source = (ROOT / "tests/real/current-daily-10.md").read_text(encoding="utf-8")
+    shifted = source.replace("| Day 3 | 2026-12-14 |", "| Day 3 | 2026-12-13 |", 1)
+    blank = source.replace("| Day 3 | 2026-12-14 |", "| Day 3 |  |", 1)
+    assert shifted != source and blank != source
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, text in (("shifted.md", shifted), ("blank.md", blank)):
+            path = Path(tmp) / name
+            path.write_text(text, encoding="utf-8")
+            assert not cci.check_session(path)["ok"], name
+
+
+def test_rejects_bad_coverage_location() -> None:
+    source = (ROOT / "tests/real/current-daily-10.md").read_text(encoding="utf-8")
+    broken = source.replace(
+        "| borrow | borrow | 第 2 段第 3 句 |",
+        "| borrow | borrow | 第 3 段第 2 句 |",
+        1,
+    )
+    assert broken != source
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "location.md"
+        path.write_text(broken, encoding="utf-8")
+        result = cci.check_session(path)
+        assert not result["ok"], result
+        assert any("coverage location" in issue for issue in result["issues"]), result
+
+
+def test_rejects_wrong_cloze_answer() -> None:
+    source = (ROOT / "tests/real/current-daily-10.md").read_text(encoding="utf-8")
+    broken = source.replace("- 完形：1. commute", "- 完形：1. groceries", 1)
+    assert broken != source
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "wrong-cloze.md"
+        path.write_text(broken, encoding="utf-8")
+        result = cci.check_session(path)
+        assert not result["ok"], result
+        assert any("closest body sentence" in issue for issue in result["issues"]), result
+
+
+def test_rejects_empty_drills() -> None:
+    source = (ROOT / "tests/fixtures/daily-10-session.md").read_text(encoding="utf-8")
+    start = source.index("### 1. 完形填空")
+    end = source.index("### 2. 回忆", start)
+    empty_cloze = "### 1. 完形填空（5 题）\n\n1. ______\n2. ______\n3. ______\n4. ______\n5. ______\n\n"
+    source = source[:start] + empty_cloze + source[end:]
+    start = source.index("### 2. 回忆")
+    end = source.index("### 3. 输出", start)
+    empty_recall = "### 2. 回忆（4 题）\n\n1. ______\n2. ______\n3. ______\n4. ______\n\n"
+    source = source[:start] + empty_recall + source[end:]
+    source = source.replace(
+        "`commute, groceries, laundry, cozy, leftover`",
+        "`commute, commute, commute, commute, commute`",
+        1,
+    )
+    words = cc.parse_words(ROOT / "tests/cases/daily-10.txt")
+    report = cc.analyze(
+        words,
+        cc.extract_body(source),
+        source,
+        min_density=0.03,
+        max_density=0.06,
+        require_practice=True,
+    )
+    assert not report["pass"], report
+    assert report["practice_bad_items"], report
+    assert report["practice_output_duplicate"], report
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "empty.md"
+        path.write_text(source, encoding="utf-8")
+        built = bh.build(path, Path(tmp) / "empty.html", None, None, None, "B1")
+        assert not built["ok"], built
+        assert built["checks"]["cloze_short_context"], built["checks"]
+        assert built["checks"]["recall_empty"], built["checks"]
 
 
 def test_practice_gate_strictness() -> None:
@@ -559,6 +677,7 @@ def test_build_html() -> None:
         assert 'id="group-1"' in text
         assert 'id="story-1"' in text
         assert 'data-w="commute"' in text
+        assert "<td>第 1 组</td>" in text
         assert 'data-answer="commute"' in text
         assert 'class="segmented mode-switch"' in text
         assert 'id="review-queue"' in text
@@ -855,6 +974,22 @@ def test_study_pack() -> None:
         assert (out / "scoring.csv").read_text(encoding="utf-8").count("\n") == 21
 
 
+def test_build_html_rejects_reserved_markers() -> None:
+    source = (ROOT / "tests/fixtures/daily-10-session.md").read_text(encoding="utf-8")
+    broken = source.replace(
+        "`commute, groceries, laundry, cozy, leftover`",
+        "`commute, groceries, laundry, cozy, __GLOSSARY__`",
+        1,
+    )
+    assert broken != source
+    with tempfile.TemporaryDirectory() as tmp:
+        session = Path(tmp) / "marker.md"
+        session.write_text(broken, encoding="utf-8")
+        result = bh.build(session, Path(tmp) / "marker.html", None, None, None, "B1")
+        assert not result["ok"], result
+        assert "__GLOSSARY__" in result["checks"]["reserved_markers"], result["checks"]
+
+
 def test_build_html_verify_catches_missing_output() -> None:
     source = (ROOT / "tests/fixtures/daily-10-session.md").read_text(encoding="utf-8")
     broken = re.sub(r"### 3\. 输出.*?(?=\*\*答案：\*\*)", "", source, flags=re.S)
@@ -879,6 +1014,8 @@ def test_referenced_files_exist() -> None:
         "templates/session-card.md",
         "templates/reader.html",
         "scripts/build_html.py",
+        "scripts/check_frontmatter.py",
+        "scripts/check_js.py",
         "scripts/fuzz_contract.py",
         "scripts/model_review.py",
         "scripts/check_consistency.py",
@@ -900,6 +1037,7 @@ def main() -> int:
         test_daily_fixture_passes,
         test_bad_fixture_fails,
         test_form_change_must_be_logged,
+        test_rejects_unrelated_form_mapping,
         test_micro_context_counts_for_coverage,
         test_recycled_density_is_reported,
         test_parse_words_with_gloss,
@@ -909,11 +1047,16 @@ def main() -> int:
         test_practice_coverage_gate,
         test_practice_gate_strictness,
         test_practice_answer_shape,
+        test_rejects_bad_review_dates,
+        test_rejects_bad_coverage_location,
+        test_rejects_wrong_cloze_answer,
+        test_rejects_empty_drills,
         test_multi_group_session_checks_all_bodies,
         test_build_html,
         test_build_html_commonness_table,
         test_build_html_validation_edges,
         test_build_html_background_glossary,
+        test_build_html_rejects_reserved_markers,
         test_pipeline,
         test_study_pack,
         test_build_html_verify_catches_missing_output,

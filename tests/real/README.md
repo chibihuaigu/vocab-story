@@ -4,7 +4,7 @@
 
 > **历史说明（2026-12-09）：** 下面多数文件写在当前规则之前：其中一些文件的 5 列 `## 输入检查`/A-B-C-D 行是 2026-12-09 为通过当前闸门补的，仍按历史输出看待；`v3-daily-10.md` 的“脚本已运行”也是生成时未实际运行。复习记录已补到这些历史文件。它们保留作历史证据；新 session 必须按当前 `templates/session-card.md` 和 `references/prompt.md` 生成。
 
-- `current-daily-10.md` — 2026-12-09 用当前 prompt 重新生成；含 5 列 `## 输入检查`（`overdue` B）、复习记录，严格检索闸门通过。
+- `current-daily-10.md` — 2026-12-09 用当前 prompt 重新生成，2026-12-12 修订覆盖位置/改错/日期；含 5 列 `## 输入检查`（`overdue` B）、复习记录，严格检索闸门通过。
 - `v3-daily-10.md` — 用旧版 `references/prompt.md` 对 `tests/cases/daily-10.txt` 生成（历史）。
 - `v3-business-10.md` — 对 `tests/cases/business-10.txt` 生成（职场术语，full 模式）。
 - `v3-mixed-12-ep2.md` — 第 2 集：`mixed-12` 的 12 个新词 + 复用 `daily-10` 的 3 个旧词（跨集复习测试）。注意：HTML 单词表/复习队列会保留 3 个复现词（共 15 行），覆盖检查只按 12 个本集新词计算。

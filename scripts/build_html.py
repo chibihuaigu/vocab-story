@@ -26,6 +26,15 @@ import check_coverage as cc  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = ROOT / "templates" / "reader.html"
+RESERVED_MARKERS = (
+    "{{WRAP}}",
+    "__PAGE_TITLE__",
+    "__SESSION_ID__",
+    "__TARGET_COUNT__",
+    "__GLOSSARY__",
+    "__FULL_GLOSSARY__",
+    "__PHONETICS__",
+)
 
 
 def section_after(text: str, heading: str) -> str:
@@ -103,10 +112,10 @@ def answer_items(block: str, label: str) -> dict[int, str]:
 
 
 def correction_answers(block: str) -> dict[int, str]:
-    match = re.search(r"(?m)^-\s*改错[：:]\s*$", block)
+    match = re.search(r"(?m)^-\s*改错[：:]\s*(.*)$", block)
     if not match:
         return {}
-    rest = block[match.end():]
+    rest = (match.group(1) + "\n" + block[match.end():]).strip()
     stop = re.search(r"(?m)^-\s*[^\s]", rest)
     if stop:
         rest = rest[: stop.start()]
@@ -536,7 +545,7 @@ def render_wordlist(
     aliases = row_aliases or [cc.normalize(row.get("单词", "")) for row in word_rows]
     for row, key in zip(word_rows, aliases):
         word = row.get("单词", "").strip()
-        group = group_of.get(key, "—")
+        group = group_of.get(cc.normalize(word), group_of.get(key, "—"))
         rows.append(
             "<tr>"
             f'<td><button class="w" data-w="{esc(key)}" data-base="{esc(cc.normalize(word))}">{esc(word)}</button></td>'
@@ -831,9 +840,15 @@ def build(session_path: Path, out_path: Path, ipa_path: str | None, glossary_pat
         "__FULL_GLOSSARY__": json_for_script(full_glossary),
         "__PHONETICS__": json_for_script(phonetics),
     }
+    # Replace template markers before inserting user content. Replacing them
+    # after {{WRAP}} lets a session containing a marker like __GLOSSARY__
+    # inject raw JSON into an HTML attribute.
     html_out = template
     for marker, value in payload.items():
+        if marker == "{{WRAP}}":
+            continue
         html_out = html_out.replace(marker, value)
+    html_out = html_out.replace("{{WRAP}}", wrap)
     html_out = "\n".join(line.rstrip() for line in html_out.splitlines()) + "\n"
     out_path.write_text(html_out, encoding="utf-8")
 
@@ -863,8 +878,40 @@ def build(session_path: Path, out_path: Path, ipa_path: str | None, glossary_pat
         for item in group["tasks"]["cloze"]
         if len(re.findall(r"_{3,}", item.get("text", ""))) > 1
     ]
+    cloze_missing_blank = [
+        f"group {group['number']} item {item['n']}"
+        for group in groups
+        for item in group["tasks"]["cloze"]
+        if not re.search(r"_{3,}", item.get("text", ""))
+    ]
+    correction_missing = [
+        f"group {group['number']} item {item['n']}"
+        for group in groups
+        for item in group["tasks"]["correction"]
+        if not item.get("answer", "").strip()
+    ]
+    cloze_short_context = [
+        f"group {group['number']} item {item['n']}"
+        for group in groups
+        for item in group["tasks"]["cloze"]
+        if item.get("text", "").strip()
+        and len(re.findall(r"[A-Za-z]+", re.sub(r"_{3,}", " ", item.get("text", "")))) < 3
+    ]
+    recall_empty = [
+        f"group {group['number']} item {item['n']}"
+        for group in groups
+        for item in group["tasks"]["recall"]
+        if len(re.sub(r"_{3,}", "", item.get("text", "")).strip(" .;→")) < 2
+    ]
+    output_duplicate = [
+        f"group {group['number']}"
+        for group in groups
+        if len(keys) >= 3
+        and len(group["tasks"]["output_words"]) != len({cc.normalize(word) for word in group["tasks"]["output_words"]})
+    ]
+    reserved_markers = [marker for marker in RESERVED_MARKERS if marker in text]
     placeholders = [
-        marker for marker in ("{{WRAP}}", "__PAGE_TITLE__", "__SESSION_ID__", "__TARGET_COUNT__", "__GLOSSARY__", "__FULL_GLOSSARY__", "__PHONETICS__")
+        marker for marker in RESERVED_MARKERS
         if marker in html_out
     ]
     ipa_missing = (
@@ -890,7 +937,13 @@ def build(session_path: Path, out_path: Path, ipa_path: str | None, glossary_pat
         "ipa_missing": ipa_missing,
         "ipa_required": require_ipa,
         "cloze_missing_answers": cloze_missing,
+        "cloze_missing_blank": cloze_missing_blank,
+        "cloze_short_context": cloze_short_context,
+        "correction_missing_answers": correction_missing,
         "multi_blank_cloze": multi_blank,
+        "recall_empty": recall_empty,
+        "output_duplicate": output_duplicate,
+        "reserved_markers": reserved_markers,
         "placeholders_left": placeholders,
         "bytes": len(html_out.encode("utf-8")),
     }
@@ -905,8 +958,20 @@ def build(session_path: Path, out_path: Path, ipa_path: str | None, glossary_pat
         errors.append("cloze input count mismatch")
     if cloze_missing:
         errors.append("cloze answers missing: " + ", ".join(cloze_missing))
+    if cloze_missing_blank:
+        errors.append("cloze items missing a blank: " + ", ".join(cloze_missing_blank))
+    if cloze_short_context:
+        errors.append("cloze items have too little context: " + ", ".join(cloze_short_context))
+    if correction_missing:
+        errors.append("correction answers missing: " + ", ".join(correction_missing))
     if multi_blank:
         errors.append("cloze items with multiple blanks: " + ", ".join(multi_blank))
+    if recall_empty:
+        errors.append("recall items missing context: " + ", ".join(recall_empty))
+    if output_duplicate:
+        errors.append("output word lists contain duplicates: " + ", ".join(output_duplicate))
+    if reserved_markers:
+        errors.append("reserved template markers in session content: " + ", ".join(reserved_markers))
     if missing_targets:
         errors.append("targets not in story or micro-context: " + ", ".join(missing_targets))
     if groups_with_translation != len(groups):

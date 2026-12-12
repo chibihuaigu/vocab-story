@@ -35,12 +35,14 @@
 ## 三、发布前检查
 
 ```bash
-python3 tests/run_tests.py          # 25/25
+python3 scripts/verify_release.py   # 31/31 + frontmatter + JS + demo + pipelines
+python3 tests/run_tests.py          # 31/31
 python3 scripts/check_public.py     # 无绝对路径 / 密钥 / 私人邮箱
 git status --short                  # 只应有预期文件
 git ls-files | grep -E "HANDOFF|dist/.*\\.zip|__pycache__|\\.env" || true
 ```
 
+- `verify_release.py` 的开发环境需要 Node（`node --check`）和 PyYAML（完整 YAML 解析）；CI 会安装。
 - 确认 `HANDOFF.md` 没有被 `git add`。
 - 确认 `SKILL.md` 的 `name` / `description` 没变坏。
 - 确认 `SKILL.md` metadata、`README.md`、`CHANGELOG.md` 三处版本号一致（`verify_release.py` 会检查）。
@@ -55,11 +57,12 @@ git push origin main
 git tag -a vX.Y.Z -m "vX.Y.Z"
 git push origin vX.Y.Z
 gh release create vX.Y.Z --title "vX.Y.Z" --generate-notes
+gh release upload vX.Y.Z dist/vocab-story.zip
 ```
 
-- 版本号：语义化；当前 `v1.1.0`，上一版 `v1.0.0`。
+- 版本号：语义化；当前 `v1.1.1`，上一版 `v1.1.0`。
 - 每次改动更新 `CHANGELOG.md`；发布后核对 tag 与 GitHub Release 都指向新 commit。
-- CI 在 push / PR 跑 `tests/run_tests.py` + `check_public.py`。
+- CI 在 push / PR 跑 `verify_release.py`（内含 `tests/run_tests.py` 与 `check_public.py`）。
 
 ## 五、隐私
 

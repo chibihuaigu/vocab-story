@@ -11,7 +11,7 @@
 
 ## 命令
 
-- 全量门：`python3 scripts/verify_release.py`。它跑测试、public scan、HTML escaping fuzz、复习模型、session 一致性、三条 pipeline 和静态检查；CI 也跑它。加 `--json` 看逐项结果。
+- 全量门：`python3 scripts/verify_release.py`。它跑测试、public scan、frontmatter、inline JS、demo byte compare、HTML escaping fuzz、复习模型、session 一致性、三条 pipeline 和静态检查；CI 也跑它。加 `--json` 看逐项结果。
 - 快速测试：`python3 tests/run_tests.py`。这是纯 Python runner，没有 pytest 单测选择器。
 - 单个 session 覆盖/检索门：`python3 scripts/check_coverage.py --words WORDS.txt --session SESSION.md --require-practice`
 - 卡片内部一致性：`python3 scripts/check_consistency.py SESSION.md`

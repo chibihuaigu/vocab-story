@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.1.1 — 2026-12-12
+
+- Security: replace template markers before inserting session content; reject reserved markers and add a regression test for the marker-injection XSS.
+- Frontmatter: restore valid YAML (`triggers include`), remove the stale display field, and add a real frontmatter gate.
+- Gates: reject unsupported form mappings, empty/shallow drills, duplicate output lists, missing/shifted review dates, recycled words missing from the body, and coverage locations that do not contain the used form.
+- HTML: byte-compare `docs/demo.html` with a fresh build; syntax-check inline JavaScript; deploy Pages only after the release gate passes.
+- Content: correct the `borrow`/`stain` locations, make correction item 3 single-error/single-answer, make the `cozy` cue unambiguous, and move the example review dates forward.
+- UX: word-list group column works; `.ics` exports each word's actual next due date; duplicate output words are rejected for normal-sized sets.
+- Tests: 31/31; CI matrix Python 3.9 + 3.12; Pages gated by `verify_release.py`.
+
 ## v1.1.0 — 2026-12-09
 
 - Naming: removed the Chinese display name; skill, pages, and releases use `vocab-story` only.

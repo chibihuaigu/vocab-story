@@ -43,10 +43,10 @@ Before bed, he checked the receipt. The shelf label said two dollars for the app
 | receipt | receipt | 第 1 段第 3 句；第 5 段第 1 句再次出现 | 收据（名词） | 无 |
 | laundry | laundry | 第 2 段第 1 句 | 待洗的衣物（不可数名词） | 无 |
 | neighbor | neighbor | 第 2 段第 3 句 | 邻居（名词） | 无 |
-| borrow | borrow | 第 2 段第 3 句；第 3 段第 2 句再次出现 | 借入（动词） | 无 |
+| borrow | borrow | 第 2 段第 3 句 | 借入（动词） | 无 |
 | overdue | overdue | 第 3 段第 5 句 | 逾期的（形容词；此处指借了没还） | 无 |
 | cozy | cozy | 第 4 段第 2 句 | 舒适温暖的（形容词） | 无 |
-| stain | stain | 第 2 段第 2 句 | 污渍（名词） | 无 |
+| stain | stain | 第 2 段第 2 句；第 3 段第 2 句再次出现 | 污渍（名词） | 无 |
 | leftover | leftover | 第 4 段第 1 句 | 剩下的（形容词） | 无 |
 
 **学习任务：**
@@ -70,7 +70,7 @@ Before bed, he checked the receipt. The shelf label said two dollars for the app
 1. 早上就放在篮子里、等着洗的衣物（不可数名词）：______
 2. 住在你隔壁的人：______
 3. 向别人临时借东西，之后要还（动词）：______
-4. 毯子盖在腿上、雨在窗外，房间那种温馨舒适的感觉（形容词，不是 warm）：______
+4. 毯子盖在腿上、雨在窗外，房间那种温馨舒适的感觉（形容词，c 开头，4 个字母）：______
 5. 上一顿没吃完、这一顿接着吃的（汤）：______
 
 ### 3. 输出（1 题）
@@ -106,22 +106,22 @@ Before bed, he checked the receipt. The shelf label said two dollars for the app
 - 改错：
   1. I need to borrow a ladder from my neighbor.（borrow something from someone）
   2. The laundry is still in the basket.（laundry 作“待洗衣物”时不可数）
-  3. There is a lot of leftover food in the fridge. / There are many leftovers in the fridge.（food 不可数，不能用 many，应改为 a lot of；leftover 本身没错，不要改 is；leftovers 也可）
+  3. There is a lot of leftover food in the fridge.（food 不可数，不能用 many；leftover 本身没错，不要改 is）
 
 **复习建议：**
 
-- Day 1（2026-12-09）：读故事 + 完形。
-- Day 3（2026-12-11）：回忆题。
-- Day 7（2026-12-15）：输出题 + 改错。
-- Day 14（2026-12-22）：混合复习；把 `commute`、`borrow`、`cozy` 编进新一集。
+- Day 1（2026-12-12）：读故事 + 完形。
+- Day 3（2026-12-14）：回忆题。
+- Day 7（2026-12-18）：输出题 + 改错。
+- Day 14（2026-12-25）：混合复习；把 `commute`、`borrow`、`cozy` 编进新一集。
 
 **复习记录：**
 
 | Day | 日期 | 任务 | 完成 |
 |---|---|---|---|
-| Day 3 | 2026-12-11 | 回忆题 | ☐ |
-| Day 7 | 2026-12-15 | 输出 + 改错 | ☐ |
-| Day 14 | 2026-12-22 | 混合复习 | ☐ |
+| Day 3 | 2026-12-14 | 回忆题 | ☐ |
+| Day 7 | 2026-12-18 | 输出 + 改错 | ☐ |
+| Day 14 | 2026-12-25 | 混合复习 | ☐ |
 
 ---
 
