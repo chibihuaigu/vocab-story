@@ -60,7 +60,7 @@ gh release create vX.Y.Z --title "vX.Y.Z" --generate-notes
 gh release upload vX.Y.Z dist/vocab-story.zip
 ```
 
-- 版本号：语义化；当前 `v1.1.1`，上一版 `v1.1.0`。
+- 版本号：语义化；当前 `v1.1.2`，上一版 `v1.1.1`。
 - 每次改动更新 `CHANGELOG.md`；发布后核对 tag 与 GitHub Release 都指向新 commit。
 - CI 在 push / PR 跑 `verify_release.py`（内含 `tests/run_tests.py` 与 `check_public.py`）。
 

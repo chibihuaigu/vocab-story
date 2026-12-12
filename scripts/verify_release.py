@@ -170,6 +170,8 @@ def check_static(checks: list[dict[str, Any]]) -> None:
         "EXCELLENCE.md",
         "docs/demo.html",
         "docs/index.html",
+        "docs/robots.txt",
+        "docs/semantic-review.md",
         "docs/demo.ipa.json",
         "docs/efficacy-protocol.md",
         "docs/privacy.md",
@@ -240,6 +242,13 @@ def check_static(checks: list[dict[str, Any]]) -> None:
         "release-contract-present",
         "可验证发布标准" in quality and "证据等级" in quality,
         "QUALITY.md defines properties and evidence levels",
+    )
+    review = (ROOT / "docs/semantic-review.md").read_text(encoding="utf-8")
+    add(
+        checks,
+        "semantic-review-artifact",
+        "AI-adjudicated PASS" in review and "Blockers: none" in review and "Majors: none" in review,
+        "semantic review records no blockers/majors",
     )
 
 

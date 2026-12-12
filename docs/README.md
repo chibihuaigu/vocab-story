@@ -9,6 +9,8 @@
 - `accessibility.md` — WCAG 2.2 AA 方向、Lighthouse 证据和未验证项。
 - `efficacy-protocol.md` — 学习效果实验协议（未执行）。
 - `review-state-machine.md` — 复习调度状态机、不变量和 8432 例模型检查。
+- `semantic-review.md` — 当前示例的 3 流 AI 语义评审、盲做结果和边界。
+- `robots.txt` — 允许搜索引擎抓取的 Pages robots 文件。
 
 重新生成示例：
 

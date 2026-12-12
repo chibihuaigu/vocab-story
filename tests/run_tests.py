@@ -1007,6 +1007,8 @@ def test_referenced_files_exist() -> None:
     paths = [
         "QUALITY.md",
         "EXCELLENCE.md",
+        "docs/robots.txt",
+        "docs/semantic-review.md",
         "references/prompt.md",
         "references/prompt-lite.md",
         "references/learning-design.md",

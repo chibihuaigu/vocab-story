@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.1.2 — 2026-12-12
+
+- Semantic review: three independent AI review streams (English/sense, Chinese back-translation, blind B1 solver) plus a second blind solver; no blockers/majors; see `docs/semantic-review.md`.
+- Naturalness/translation: visible cause for the laugh, "laundry from that morning", price tag, brown mark, 醋/膝盖/舒适温暖, basket fidelity, instruction grammar, and one-error corrections.
+- SEO: add `docs/robots.txt`; Lighthouse SEO issue on the demo was a missing robots file.
+- Tests: 31/31; `verify_release.py` now requires the semantic-review artifact.
+
 ## v1.1.1 — 2026-12-12
 
 - Security: replace template markers before inserting session content; reject reserved markers and add a regression test for the marker-injection XSS.

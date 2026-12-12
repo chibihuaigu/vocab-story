@@ -184,7 +184,7 @@ python3 scripts/pipeline.py \
 - 在线查词依赖有道；失败时只给链接，不编造释义。
 - Lite 模式没有 HTML/脚本校验。
 - 本仓库**没有做学习者效果实验**；设计依据是检索练习、间隔复习、可理解输入等研究，不等于“已被证明提分”。
-- 英文/中文自然度目前是独立 AI 复检 + AI 代理审校，**不是人类母语者/翻译认证**。
+- 英文/中文语义目前由 **3 个独立 AI 评审流 + 盲做练习** 复核（`docs/semantic-review.md`），**不是人类母语者/翻译认证**。
 - 手机豆包安装未在真机验证；Claude Code / ChatGPT 插件等平台也未做全量实测。
 
 ## 设计原则
@@ -201,7 +201,7 @@ python3 scripts/pipeline.py \
 
 ## 当前状态
 
-- 版本：**v1.1.1 已发布**（2026-12-12）；上一版 v1.1.0。
+- 版本：**v1.1.2 已发布**（2026-12-12）；上一版 v1.1.1。
 - 测试：`python3 tests/run_tests.py` **31/31 通过**。
 - 公开扫描：`python3 scripts/check_public.py` 通过。
 - 真实 session：`tests/real/current-daily-10.md` 是 2026-12-09 用当前 prompt 生成、2026-12-12 修订覆盖位置/改错/日期；另有 daily / business / mixed / errors / polysemy / unrelated / hard 七组历史输出，见 `tests/real/README.md`。

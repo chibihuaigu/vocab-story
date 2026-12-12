@@ -35,7 +35,7 @@
 | P4 | 复习日期完整；Day 1/3/7/14 = +2/+6/+13；新生成可用 `--require-future`；ICS 用实际 due | 日期回归 + 有限状态模型（8432 例） | Tested + model-checked（静态示例是快照） |
 | P5 | 真实 session 可构建 HTML：`第 N 集`、微型语境、4/5 列输入表 | 真实 session 构建测试 | Tested |
 | P6 | IPA 可选：缺 IPA 默认通过，`--require-ipa` 才严格失败 | `tests/run_tests.py` | Tested |
-| P7 | 英文/中文/教学语义：自然度、义项、翻译、练习可答 | 独立复检 + AI proxy 英文/翻译审校 + 人工抽查 | Reviewed（不是证明，也不是人类母语者认证） |
+| P7 | 英文/中文/教学语义：自然度、义项、翻译、练习可答 | 3 个独立 AI 评审流 + 盲做练习 + 回译（`docs/semantic-review.md`） | Reviewed（AI-adjudicated；不是人类母语者认证） |
 | P8 | 学习效果：学习者是否真的记得/用得出 | 需要随机对照/延迟后测；材料生成器已就绪 | Unknown |
 | P9 | 真机/网络：豆包真机、真实打印机、有道失败 | 需要设备/网络实测 | Unknown（部分模拟） |
 | P10 | 示例与发布页：demo byte-identical、inline JS 可解析、Pages 先过门再部署 | `verify_release.py` + Pages workflow | Tested |
